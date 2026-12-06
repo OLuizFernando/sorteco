@@ -330,6 +330,13 @@ export type RateLimitRule = {
   windowInSeconds: number;
 };
 
+// Um balde por conta para todas as rotas de escrita do anfitrião (evento,
+// lista, sorteio, link, nome da conta). Colar a lista inteira é um pedido só,
+// então 120 por hora sobra para uso de verdade.
+export const hostWriteRateLimit: RateLimitRule[] = [
+  { scope: "host:write:user", by: "user", limit: 120, windowInSeconds: 3600 },
+];
+
 // O mínimo que uma requisição precisa ter para ser contada. Fica estrutural, e
 // não amarrado ao `ApiRequest`, porque `getServerSideProps` conta pelo mesmo
 // balde e recebe um `IncomingMessage` cru.

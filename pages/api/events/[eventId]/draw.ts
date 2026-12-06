@@ -1,14 +1,25 @@
 import authorization from "models/authorization";
 import type { NextApiResponse } from "next";
 import { createRouter } from "next-connect";
-import controller, { type ApiRequest } from "infra/controller";
+import controller, {
+  type ApiRequest,
+  hostWriteRateLimit,
+} from "infra/controller";
 import draw from "models/draw";
 
 export default createRouter<ApiRequest, NextApiResponse>()
   .use(controller.injectAnonymousOrAuthenticatedUser)
   .get(controller.canRequest("manage:draw"), getHandler)
-  .post(controller.canRequest("manage:draw"), postHandler)
-  .delete(controller.canRequest("manage:draw"), deleteHandler)
+  .post(
+    controller.canRequest("manage:draw"),
+    controller.rateLimit(hostWriteRateLimit),
+    postHandler,
+  )
+  .delete(
+    controller.canRequest("manage:draw"),
+    controller.rateLimit(hostWriteRateLimit),
+    deleteHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function getHandler(request: ApiRequest, response: NextApiResponse) {

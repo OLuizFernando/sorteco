@@ -1,13 +1,24 @@
 import type { NextApiResponse } from "next";
 import { createRouter } from "next-connect";
-import controller, { type ApiRequest } from "infra/controller";
+import controller, {
+  type ApiRequest,
+  hostWriteRateLimit,
+} from "infra/controller";
 import authorization from "models/authorization";
 import participant from "models/participant";
 
 export default createRouter<ApiRequest, NextApiResponse>()
   .use(controller.injectAnonymousOrAuthenticatedUser)
-  .patch(controller.canRequest("manage:participants"), patchHandler)
-  .delete(controller.canRequest("manage:participants"), deleteHandler)
+  .patch(
+    controller.canRequest("manage:participants"),
+    controller.rateLimit(hostWriteRateLimit),
+    patchHandler,
+  )
+  .delete(
+    controller.canRequest("manage:participants"),
+    controller.rateLimit(hostWriteRateLimit),
+    deleteHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function patchHandler(request: ApiRequest, response: NextApiResponse) {

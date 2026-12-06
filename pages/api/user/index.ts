@@ -1,6 +1,9 @@
 import type { NextApiResponse } from "next";
 import { createRouter } from "next-connect";
-import controller, { type ApiRequest } from "infra/controller";
+import controller, {
+  type ApiRequest,
+  hostWriteRateLimit,
+} from "infra/controller";
 import authorization from "models/authorization";
 import session from "models/session";
 import user from "models/user";
@@ -8,7 +11,11 @@ import user from "models/user";
 export default createRouter<ApiRequest, NextApiResponse>()
   .use(controller.injectAnonymousOrAuthenticatedUser)
   .get(controller.canRequest("read:user:self"), getHandler)
-  .patch(controller.canRequest("update:user:self"), patchHandler)
+  .patch(
+    controller.canRequest("update:user:self"),
+    controller.rateLimit(hostWriteRateLimit),
+    patchHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function getHandler(request: ApiRequest, response: NextApiResponse) {

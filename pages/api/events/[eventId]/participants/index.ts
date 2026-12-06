@@ -1,13 +1,20 @@
 import type { NextApiResponse } from "next";
 import { createRouter } from "next-connect";
-import controller, { type ApiRequest } from "infra/controller";
+import controller, {
+  type ApiRequest,
+  hostWriteRateLimit,
+} from "infra/controller";
 import authorization from "models/authorization";
 import participant from "models/participant";
 
 export default createRouter<ApiRequest, NextApiResponse>()
   .use(controller.injectAnonymousOrAuthenticatedUser)
   .get(controller.canRequest("manage:participants"), getHandler)
-  .post(controller.canRequest("manage:participants"), postHandler)
+  .post(
+    controller.canRequest("manage:participants"),
+    controller.rateLimit(hostWriteRateLimit),
+    postHandler,
+  )
   .handler(controller.errorHandlers);
 
 async function getHandler(request: ApiRequest, response: NextApiResponse) {
