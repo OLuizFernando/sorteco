@@ -8,6 +8,7 @@ import user from "models/user";
 export default createRouter<ApiRequest, NextApiResponse>()
   .use(controller.injectAnonymousOrAuthenticatedUser)
   .get(controller.canRequest("read:user:self"), getHandler)
+  .patch(controller.canRequest("update:user:self"), patchHandler)
   .handler(controller.errorHandlers);
 
 async function getHandler(request: ApiRequest, response: NextApiResponse) {
@@ -33,5 +34,26 @@ async function getHandler(request: ApiRequest, response: NextApiResponse) {
     .status(200)
     .json(
       authorization.filterOutput(userTryingToGet, "read:user:self", userFound),
+    );
+}
+
+// Só o nome muda por aqui: o resto do corpo é ignorado, e não recusado, para o
+// e-mail e as permissões nunca dependerem de uma checagem que alguém esqueça.
+async function patchHandler(request: ApiRequest, response: NextApiResponse) {
+  const userTryingToPatch = request.context.user;
+
+  const updatedUser = await user.updateName(
+    userTryingToPatch.id as string,
+    request.body?.name,
+  );
+
+  return response
+    .status(200)
+    .json(
+      authorization.filterOutput(
+        userTryingToPatch,
+        "update:user:self",
+        updatedUser,
+      ),
     );
 }
