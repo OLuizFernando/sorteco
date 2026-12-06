@@ -34,10 +34,10 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 - **Só o anfitrião cadastra participantes.** Ninguém se auto-cadastra.
 - O **anfitrião entra automaticamente** na lista, com o nome da conta (editável):
   - Aparece fixo no topo, com o selo **"Você (anfitrião)"**.
-  - Texto acima do campo de adicionar: *"Você já está na lista! Agora adicione os outros participantes."*
+  - Texto acima do campo de adicionar: _"Você já está na lista! Agora adicione os outros participantes."_
 - Cadastro em lote: campo para **colar uma lista** (um nome por linha), além de adicionar um por um.
 - **Nomes únicos** dentro do evento (comparação sem maiúsculas/acentos). Para duplicatas, o anfitrião diferencia ("Ana Souza" / "Ana Lima", "Ana (tia)").
-- Aviso de possível duplicata pelo primeiro nome: *"O nome 'Luiz' parece já estar na lista como 'Luiz Fernando (você)'. Adicionar mesmo assim?"*
+- Aviso de possível duplicata pelo primeiro nome: _"O nome 'Luiz' parece já estar na lista como 'Luiz Fernando (você)'. Adicionar mesmo assim?"_
 - **Antes do sorteio:** adicionar, editar e remover à vontade.
 - **Depois do sorteio:**
   - **Corrigir nome** é permitido sem refazer o sorteio.
@@ -55,7 +55,7 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
   - Data da troca **em dezembro:** "Juro pelo Papai Noel que sou **Ana Souza**, e não um curioso espiando o amigo secreto dos outros."
   - **Resto do ano:** "Sou **Ana Souza** de verdade, e não um curioso espiando o amigo secreto dos outros."
 - **O aparelho lembra quem já entrou** (cookie, só para experiência — não é credencial):
-  - Topo da tela do evento, sempre visível: **"Você está como: Ana Souza"** + botão por extenso **[ Trocar de pessoa ]**.
+  - Topo da tela do evento, sempre visível: **"Você está como: Ana Souza"** + botão por extenso **"Trocar de pessoa"**.
   - Tela "Trocar de pessoa":
     - **"Já entraram neste aparelho":** um toque → confirmação **"Quer mesmo entrar como Bruno?"** (sem checkbox de novo).
     - **"Outra pessoa":** lista completa; escolher um nome novo passa pelo checkbox.
@@ -80,9 +80,9 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 - Semântica: marcar um nível alto (ex.: "Corrida") = "gosto disso de forma geral". Marcar itens = "isso em particular". Ambos podem coexistir.
 - Complementos (todos opcionais):
   - **Tamanhos:** camiseta (PP–XGG), calça (número), calçado (número).
-  - **Observações:** texto livre, com exemplo no campo: *"Ex.: torço pro Grêmio, uso tênis 40, não gosto de perfume doce"*.
-- **"+ Outro":** no fim de cada categoria e subcategoria aberta. Abre um campo curto (até 40 caracteres) e o texto vira um chip marcado ali mesmo, removível com um toque. Até 5 por lugar. Quem compra vê no contexto: *"Futebol › Times: Sport Recife"*.
-- **Busca** no topo do seletor, por qualquer categoria, subcategoria ou item (sem acento/maiúscula). Sem resultado, oferece *"Não achou? Adicionar 'xadrez gigante' como outro interesse"* (vai para uma área geral "Outros").
+  - **Observações:** texto livre, com exemplo no campo: _"Ex.: torço pro Grêmio, uso tênis 40, não gosto de perfume doce"_.
+- **"+ Outro":** no fim de cada categoria e subcategoria aberta. Abre um campo curto (até 40 caracteres) e o texto vira um chip marcado ali mesmo, removível com um toque. Até 5 por lugar. Quem compra vê no contexto: _"Futebol › Times: Sport Recife"_.
+- **Busca** no topo do seletor, por qualquer categoria, subcategoria ou item (sem acento/maiúscula). Sem resultado, oferece _"Não achou? Adicionar 'xadrez gigante' como outro interesse"_ (vai para uma área geral "Outros").
 - Subcategorias com itens são expansíveis (setinha), no mesmo padrão das categorias.
 - Visibilidade: dentro do evento, **todos veem os perfis de todos**; após o sorteio, o perfil do sorteado aparece **em destaque** para quem o tirou.
 - Perfis não são reaproveitados entre eventos.
@@ -100,9 +100,9 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 
 - **Sem e-mails para participantes** (não temos o e-mail deles) e **sem e-mails automáticos para o anfitrião**. O único e-mail do sistema é o magic link.
 - O anfitrião tem mensagens prontas, cada uma com dois botões lado a lado: **WhatsApp** (link `wa.me` com texto) e **Copiar mensagem**:
-  - **Convidar:** "Psiu! O amigo secreto da Família 2026 já tem lista. Entre, escolha seu nome e marque do que você gosta: [link]"
-  - **Sorteio feito:** "Saiu o sorteio! Entre, escolha seu nome e descubra quem você tirou: [link]"
-  - **Cobrar quem não viu:** "Ana, Bruno e Carlos ainda não viram quem tiraram! [link]"
+  - **Convidar:** "Psiu! O amigo secreto da Família 2026 já tem lista. Entre, escolha seu nome e marque do que você gosta: <link>"
+  - **Sorteio feito:** "Saiu o sorteio! Entre, escolha seu nome e descubra quem você tirou: <link>"
+  - **Cobrar quem não viu:** "Ana, Bruno e Carlos ainda não viram quem tiraram! <link>"
 
 ## Backlog (pós-MVP)
 

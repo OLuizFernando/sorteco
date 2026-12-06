@@ -81,10 +81,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 1: Base do projeto, infra e `/api/status`
 
 **Files:**
+
 - Create: `package.json`, `tsconfig.json`, `next.config.ts`, `jest.config.js`, `eslint.config.mjs`, `.prettierignore`, `.editorconfig`, `.nvmrc` (`24`), `commitlint.config.js`, `.husky/commit-msg`, `.gitignore`, `.env.development`, `.env.example`, `infra/compose.yaml`, `infra/postgres.ts`, `infra/errors.ts`, `infra/webserver.ts`, `infra/scripts/wait-for-postgres.js`, `models/migrator.ts`, `pages/api/status/index.ts`, `tests/orchestrator.ts`, `.github/workflows/linting.yaml`, `.github/workflows/tests.yaml`
 - Test: `tests/integration/api/status/get.test.ts`
 
 **Interfaces:**
+
 - Produces: `postgres.query(q)`, `postgres.getDb({ pooled })`, `postgres.isUniqueViolation(err)`, **novo** `postgres.withTransaction<T>(fn: (client: Client) => Promise<T>): Promise<T>` (BEGIN/COMMIT/ROLLBACK num único client, erros embrulhados em `ServiceError` exceto `ValidationError`/`NotFoundError`/`ConflictError` que passam intactos); erros `ValidationError`, `NotFoundError`, `UnauthorizedError`, `ForbiddenError`, `MethodNotAllowedError`, `ServiceError`, `InternalServerError` + **novo** `ConflictError` (409); `orchestrator.waitForAllServices()`, `clearDatabase()`, `runPendingMigrations()`, `headersFromUniqueIp()`.
 
 - [ ] **Step 1:** `git switch -c feat/mvp` e commitar os docs já existentes (`CLAUDE.md`, `docs/`, `models/catalog.ts`) com `docs: definições do MVP`.
@@ -99,10 +101,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 2: Usuários, sessões, rate limit, autorização e controller
 
 **Files:**
+
 - Create: `infra/migrations/*_create-users.ts`, `*_create-sessions.ts`, `*_create-rate-limits.ts`, `models/user.ts`, `models/session.ts`, `models/rateLimit.ts`, `models/authorization.ts`, `infra/controller.ts`, `pages/api/user/index.ts`, `pages/api/sessions/index.ts`
 - Test: `tests/integration/api/user/get.test.ts`, `tests/integration/api/sessions/delete.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1.
 - Produces:
   - `users(id uuid pk default gen_random_uuid(), email varchar(254) unique not null, name varchar(100) null, google_sub text unique null, features text[] not null, created_at, updated_at)`. `name` nulo = ainda não passou pelo "como você se chama?".
@@ -123,10 +127,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 3: Magic link do anfitrião
 
 **Files:**
+
 - Create: `infra/migrations/*_create-login-tokens.ts`, `infra/email.ts`, `models/loginToken.ts`, `pages/api/login-tokens/index.ts`, `pages/api/sessions/magic-link.ts`
 - Test: `tests/integration/api/login-tokens/post.test.ts`, `tests/integration/api/sessions/magic-link.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2 (`user`, `session`, `controller`, `rateLimit`).
 - Produces:
   - `login_tokens(id uuid pk, email varchar(254) not null, token_hash text unique not null, expires_at timestamptz not null, used_at timestamptz null, created_at)`.
@@ -146,10 +152,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 4: Login com Google
 
 **Files:**
+
 - Create: `infra/google-oauth.ts`, `models/googleSignIn.ts`, `pages/api/oauth/google/index.ts`, `pages/api/oauth/google/callback.ts`
 - Test: `tests/integration/api/oauth/google.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2/3.
 - Produces: `googleSignIn.signIn(profile: GoogleProfile): Promise<User>` — conta por `google_sub`; senão por e-mail verificado (liga o `google_sub`); senão cria com `name` do Google. Rotas iguais às do Letterna (`GET /api/oauth/google?return=/eventos` → 302 para o Google; callback → sessão + 302 para `returnPath`, ou `/boas-vindas` se `name` nulo).
 
@@ -164,10 +172,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 5: Nome do anfitrião
 
 **Files:**
+
 - Modify: `pages/api/user/index.ts`
 - Test: `tests/integration/api/user/patch.test.ts`
 
 **Interfaces:**
+
 - Produces: `PATCH /api/user { name }` → 200 com o usuário filtrado. Só aceita `name` (whitelist). `name` = 1–100 caracteres após trim.
 
 - [ ] **Step 1:** Testes: anônimo → 403; nome válido → 200 e `name` gravado; campo extra (`email`) é ignorado; nome vazio/101 caracteres → 400.
@@ -179,10 +189,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 6: Catálogo — índice e validação
 
 **Files:**
+
 - Create: `models/catalogIndex.ts`
 - Test: `tests/unit/catalogIndex.test.ts`
 
 **Interfaces:**
+
 - Consumes: `models/catalog.ts` (`catalog`, `CatalogNode`).
 - Produces: `catalogIndex.find(path: string): { node: CatalogNode; labels: string[] } | null`; `catalogIndex.isSelectable(path): boolean` (existe e nem ele nem um ancestral é `deprecated`); `catalogIndex.isValidCustomParent(path): boolean` (categoria ou subcategoria existente, ou `"outros"`); `catalogIndex.displayLabel(path): string` (`"Esportes e movimento"` para categoria, `"Corrida"` para subcategoria, `"Corrida: Tênis de corrida"` para item).
 
@@ -195,10 +207,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 7: Eventos do anfitrião
 
 **Files:**
+
 - Create: `infra/migrations/*_create-events.ts`, `utils/dates.ts`, `models/event.ts`, `pages/api/events/index.ts`, `pages/api/events/[eventId]/index.ts`, `pages/api/events/[eventId]/access-token.ts`
 - Test: `tests/unit/dates.test.ts`, `tests/integration/api/events/post.test.ts`, `get.test.ts`, `[eventId]/patch.test.ts`, `[eventId]/delete.test.ts`, `[eventId]/access-token.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2.
 - Produces:
   - `events(id uuid pk, owner_user_id uuid not null references users on delete cascade, name varchar(80) not null, exchange_date date not null, budget_min_cents int null check >= 0, budget_max_cents int null check (budget_max_cents is null or budget_min_cents is null or budget_max_cents >= budget_min_cents), location varchar(200) null, description varchar(1000) null, access_token text unique not null, drawn_at timestamptz null, created_at, updated_at)`.
@@ -217,11 +231,13 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 8: Participantes cadastrados pelo anfitrião
 
 **Files:**
+
 - Create: `infra/migrations/*_create-participants.ts`, `utils/names.ts`, `models/participant.ts`, `pages/api/events/[eventId]/participants/index.ts`, `pages/api/events/[eventId]/participants/[participantId].ts`
 - Modify: `models/event.ts` (criar anfitrião na transação de `create`)
 - Test: `tests/unit/names.test.ts`, `tests/integration/api/events/[eventId]/participants/*.test.ts`, acrescentar asserção em `tests/integration/api/events/post.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 7.
 - Produces:
   - `participants(id uuid pk, event_id uuid not null references events on delete cascade, name varchar(60) not null, name_key text not null, is_host boolean not null default false, shirt_size varchar(5) null, pants_size varchar(5) null, shoe_size varchar(5) null, notes varchar(500) null, created_at, updated_at, unique (event_id, name_key))` + índice parcial único `(event_id) where is_host`. `name_key` = `normalizeName` gravado pela aplicação (não depende de `unaccent` imutável em índice).
@@ -242,10 +258,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 9: Sorteio, refazer e status de revelação
 
 **Files:**
+
 - Create: `infra/migrations/*_create-draw-assignments.ts`, `utils/drawCycle.ts`, `models/draw.ts`, `pages/api/events/[eventId]/draw.ts`
 - Test: `tests/unit/drawCycle.test.ts`, `tests/integration/api/events/[eventId]/draw.test.ts`
 
 **Interfaces:**
+
 - Consumes: Tasks 7–8, `postgres.withTransaction`.
 - Produces:
   - `draw_assignments(event_id uuid references events on delete cascade, giver_id uuid references participants on delete cascade, receiver_id uuid references participants on delete cascade, revealed_at timestamptz null, primary key (event_id, giver_id), unique (event_id, receiver_id), check (giver_id <> receiver_id))`.
@@ -265,10 +283,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 10: Evento pelo link (lado do participante) e revelação
 
 **Files:**
+
 - Create: `models/publicEvent.ts`, `pages/api/p/[accessToken]/index.ts`, `pages/api/p/[accessToken]/participants/[participantId]/reveal.ts`
 - Test: `tests/integration/api/p/get.test.ts`, `tests/integration/api/p/reveal.test.ts`
 
 **Interfaces:**
+
 - Consumes: Tasks 6–9.
 - Produces:
   - `publicEvent.findByAccessTokenOrThrow(token)` → `NotFoundError` "Este link não existe mais. Peça o link novo para quem organizou." para token desconhecido.
@@ -284,11 +304,13 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 11: Perfil de interesses do participante
 
 **Files:**
+
 - Create: `infra/migrations/*_create-participant-interests.ts`, `models/profile.ts`, `pages/api/p/[accessToken]/participants/[participantId]/profile.ts`
 - Modify: `models/publicEvent.ts` (preencher `interests`/`custom_interests`)
 - Test: `tests/integration/api/p/profile.test.ts`
 
 **Interfaces:**
+
 - Consumes: Tasks 6, 10.
 - Produces:
   - `participant_interests(participant_id uuid references participants on delete cascade, slug text not null, created_at, primary key (participant_id, slug))`; `participant_custom_interests(id uuid pk, participant_id uuid references participants on delete cascade, parent_slug text not null, text varchar(40) not null, created_at)`.
@@ -304,10 +326,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 12: Utilitários de texto e aparelho (puros)
 
 **Files:**
+
 - Create: `utils/confirmationText.ts`, `utils/shareMessages.ts`, `utils/deviceParticipants.ts`
 - Test: `tests/unit/confirmationText.test.ts`, `tests/unit/shareMessages.test.ts`, `tests/unit/deviceParticipants.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `confirmationText(name: string, exchangeDate: string): { before: string; name: string; after: string }` — dezembro: `{ before: "Juro pelo Papai Noel que sou ", name, after: ", e não um curioso espiando o amigo secreto dos outros." }`; resto do ano: `{ before: "Sou ", name, after: " de verdade, e não um curioso espiando o amigo secreto dos outros." }` (o nome é renderizado em negrito pela UI).
   - `shareMessages.invite(eventName, link)` → `Psiu! O amigo secreto ${eventName} já tem lista. Entre, escolha seu nome e marque do que você gosta: ${link}`; `shareMessages.drawn(link)` → `Saiu o sorteio! Entre, escolha seu nome e descubra quem você tirou: ${link}`; `shareMessages.reminder(names: string[], link)` → nomes unidos por vírgula e " e " no último, + ` ainda não viram quem tiraram! ${link}` (um nome: `Ana ainda não viu quem tirou! ${link}`); `shareMessages.whatsappUrl(text)` → `https://wa.me/?text=${encodeURIComponent(text)}`.
@@ -324,10 +348,12 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 > Carregar `frontend-design:frontend-design` e `ui-ux-pro-max` antes.
 
 **Files:**
+
 - Create: `styles/globals.css`, `pages/_app.tsx`, `pages/_document.tsx`, `components/Logo.tsx`, `components/Button.tsx`, `components/Chip.tsx`, `components/Page.tsx`, `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon.svg`
 - Test: `tests/integration/pages/home.test.ts`
 
 **Interfaces:**
+
 - Produces: tokens em `@theme` (cores de Global Constraints como `--color-coral`, etc.; fontes `--font-display` Baloo 2, `--font-sans` Nunito Sans; raios `--radius-card: 24px`, `--radius-button: 14px`, `--radius-pill: 9999px`); `<Logo size="sm|md|lg" onDark? />`; `<Button variant="primary|secondary|ghost" />` (≥ 44px); `<Chip selected onToggle />` (selecionado: fundo coral + ícone ✓, nunca só cor); `<Page>` com container mobile-first (max 560px nas telas do participante).
 - Página `/` simples: logo, título "Amigo secreto sem papelzinho" (ou equivalente aprovado na hora), CTA "Criar meu amigo secreto" → `/entrar`.
 
@@ -342,6 +368,7 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 > Carregar as skills de UI antes.
 
 **Files:**
+
 - Create: `pages/entrar/index.tsx` (Google + e-mail), `pages/entrar/confirmar.tsx` (botão "Entrar" que chama `POST /api/sessions/magic-link`; nunca consome no carregamento), `pages/boas-vindas.tsx` (pergunta o nome → `PATCH /api/user` → `/eventos`)
 - Test: `tests/integration/_use-cases/host-sign-in.test.ts`
 
@@ -356,11 +383,13 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 > Carregar as skills de UI antes.
 
 **Files:**
+
 - Create: `pages/eventos/index.tsx` ("Meus eventos" + "Eventos passados"), `pages/eventos/novo.tsx`, `pages/eventos/[eventId].tsx`, `components/host/ParticipantList.tsx`, `components/host/ShareMessages.tsx`, `components/host/DrawPanel.tsx`
 - Test: `tests/integration/_use-cases/host-event.test.ts`
 
 **Interfaces (UI, regras da spec):**
-- Lista de participantes: anfitrião fixo no topo com selo **"Você (anfitrião)"**; acima do campo: *"Você já está na lista! Agora adicione os outros participantes."*; campo para colar vários nomes (um por linha) + adicionar um a um; aviso de possível duplicata por `firstNameKey` antes de enviar: *"O nome '<novo>' parece já estar na lista como '<existente>'. Adicionar mesmo assim?"* (para o anfitrião, `'<nome> (você)'`); erro de duplicata exata vindo da API listado por nome.
+
+- Lista de participantes: anfitrião fixo no topo com selo **"Você (anfitrião)"**; acima do campo: _"Você já está na lista! Agora adicione os outros participantes."_; campo para colar vários nomes (um por linha) + adicionar um a um; aviso de possível duplicata por `firstNameKey` antes de enviar: _"O nome '<novo>' parece já estar na lista como '<existente>'. Adicionar mesmo assim?"_ (para o anfitrião, `'<nome> (você)'`); erro de duplicata exata vindo da API listado por nome.
 - Painel do sorteio: botão **"Sortear agora!"** (desabilitado com menos de 3, com o motivo escrito), depois lista ✓/✗ de quem já revelou e botão "Refazer sorteio" com confirmação explicando que todos precisarão ver de novo.
 - Mensagens prontas (`ShareMessages`): convite, sorteio feito, cobrar quem não viu (só os ✗) — cada uma com **dois botões lado a lado: "WhatsApp"** (`shareMessages.whatsappUrl`) **e "Copiar mensagem"** (com feedback "Copiada!").
 - "Gerar novo link" com confirmação ("O link atual vai parar de funcionar."); "Excluir evento" com confirmação.
@@ -377,15 +406,17 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 > Carregar as skills de UI antes. Referência visual aprovada: quadro "Catálogo de interesses" em https://claude.ai/artifact/GcmzFEbdxBG9CLufnan2Yt
 
 **Files:**
+
 - Create: `pages/e/[accessToken]/index.tsx` (escolha do nome), `pages/e/[accessToken]/[participantId].tsx` (evento como participante), `components/participant/WhoAreYou.tsx`, `components/participant/SwitchPerson.tsx`, `components/participant/Reveal.tsx`, `components/participant/InterestPicker.tsx`, `components/participant/ProfileForm.tsx`, `components/participant/PeopleProfiles.tsx`
 - Test: `tests/integration/_use-cases/participant-flow.test.ts`
 
 **Interfaces (UI, regras da spec):**
+
 - Escolha do nome: lista de nomes; ao tocar, checkbox com `confirmationText` (nome em negrito); botão "Entrar" desabilitado até marcar; ao entrar, `deviceParticipants.add` e vai para `/e/[token]/[participantId]`.
 - Topo sempre visível: **"Você está como: <nome>"** + botão por extenso **"Trocar de pessoa"**. Tela de troca: seção **"Já entraram neste aparelho"** (toque → confirmação **"Quer mesmo entrar como <nome>?"**, sem checkbox) e **"Outra pessoa"** (lista completa → checkbox). **Sem** "sair deste aparelho".
 - Revelação em dois passos: card fechado com **"Revelar quem eu tirei"** → `POST reveal` → nome sorteado (momento de comemoração com confete coral/creme, respeitando `prefers-reduced-motion`); antes do sorteio: "Psiu... o sorteio ainda não aconteceu."
 - `InterestPicker`: busca no topo (sem acento/maiúscula, por categoria/subcategoria/item) com "Não achou? Adicionar '<texto>' como outro interesse" (`parent_slug: "outros"`); categorias e subcategorias com itens expansíveis por setinha; "Qualquer coisa de <x>" marca o nível; chips selecionados coral com ✓; "+ Outro" em cada categoria e subcategoria aberta (até 40 caracteres, até 5); contador por categoria/subcategoria. Só "curto" — sem "não curto".
-- `ProfileForm`: tamanhos (camiseta PP–XGG, calça, calçado) e observações com placeholder *"Ex.: torço pro Grêmio, uso tênis 40, não gosto de perfume doce"*; salvar via `PUT profile`.
+- `ProfileForm`: tamanhos (camiseta PP–XGG, calça, calçado) e observações com placeholder _"Ex.: torço pro Grêmio, uso tênis 40, não gosto de perfume doce"_; salvar via `PUT profile`.
 - `PeopleProfiles`: perfis de todos; o do sorteado (após revelar) em destaque no topo.
 - Evento arquivado: perfil e interesses só leitura.
 
@@ -398,6 +429,7 @@ tests/orchestrator.ts, tests/integration/**, tests/unit/**
 ### Task 17: Segurança, CI e deploy
 
 **Files:**
+
 - Modify: `next.config.ts` (headers de segurança do Letterna), `.github/workflows/*`
 - Create: `docs/deploy.md`
 

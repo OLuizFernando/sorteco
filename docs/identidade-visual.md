@@ -10,18 +10,19 @@ Prévias de referência (canvas): https://claude.ai/artifact/GcmzFEbdxBG9CLufnan
 
 Paleta "Coral + Azul-noite". Todas as cores vivem em tokens (variáveis CSS / tema do Tailwind) desde o início.
 
-| Token | Hex | Uso |
-|---|---|---|
-| `coral` | `#FF6B4A` | Destaques, badges, exclamação do logo, superfícies de ênfase |
-| `coral-strong` | `#E8553A` | Texto grande em coral sobre fundo claro |
-| `coral-soft` | `#FFE1D7` | Fundo de chips |
-| `coral-ink` | `#8A2A15` | Texto sobre `coral-soft` |
-| `navy` | `#1E1B4B` | Botões principais, texto principal, logo |
-| `navy-muted` | `#55527A` | Texto secundário |
-| `cream` | `#FFF4EE` | Fundo da aplicação; texto sobre `navy` |
-| `white` | `#FFFFFF` | Cartões |
+| Token          | Hex       | Uso                                                          |
+| -------------- | --------- | ------------------------------------------------------------ |
+| `coral`        | `#FF6B4A` | Destaques, badges, exclamação do logo, superfícies de ênfase |
+| `coral-strong` | `#E8553A` | Texto grande em coral sobre fundo claro                      |
+| `coral-soft`   | `#FFE1D7` | Fundo de chips                                               |
+| `coral-ink`    | `#8A2A15` | Texto sobre `coral-soft`                                     |
+| `navy`         | `#1E1B4B` | Botões principais, texto principal, logo                     |
+| `navy-muted`   | `#55527A` | Texto secundário                                             |
+| `cream`        | `#FFF4EE` | Fundo da aplicação; texto sobre `navy`                       |
+| `white`        | `#FFFFFF` | Cartões                                                      |
 
 Regras:
+
 - **Coral não é usado em texto pequeno** sobre fundo claro (contraste insuficiente). Coral = fundos, chips, ícones e textos grandes.
 - Botões principais: fundo `navy`, texto branco.
 - Contraste mínimo de 4.5:1 para texto (3:1 para texto ≥ 24px).
@@ -56,10 +57,10 @@ Regras:
 
 Exemplos:
 
-| Situação | Texto |
-|---|---|
-| Botão de sortear | "Sortear agora!" |
-| Sorteio feito | "Psiu... já sabe quem você tirou?" |
+| Situação                | Texto                                                        |
+| ----------------------- | ------------------------------------------------------------ |
+| Botão de sortear        | "Sortear agora!"                                             |
+| Sorteio feito           | "Psiu... já sabe quem você tirou?"                           |
 | Sorteado sem interesses | "A Ana ainda não contou do que gosta. Hora de ser criativo!" |
 
 ## Modo escuro
