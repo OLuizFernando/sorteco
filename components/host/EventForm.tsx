@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import Button from "components/Button";
 import Field from "components/Field";
 import { todayInSaoPaulo } from "utils/dates";
+import { centsFromReais, reaisFromCents } from "utils/money";
 
 export type EventFormValues = {
   name: string;
@@ -18,17 +19,6 @@ type EventFormProps = {
   onSubmit: (values: EventFormValues) => Promise<string | null>;
   onCancel?: () => void;
 };
-
-function reaisFromCents(cents: number | null | undefined) {
-  return cents === null || cents === undefined
-    ? ""
-    : String(Math.round(cents / 100));
-}
-
-function centsFromReais(text: string): number | null {
-  const digits = text.replace(/\D/g, "");
-  return digits ? Number(digits) * 100 : null;
-}
 
 // Só nome e data são obrigatórios; o resto fica num bloco "opcional" para não
 // assustar quem só quer começar.
@@ -99,14 +89,14 @@ export default function EventForm({
           <Field
             id="evento-valor-min"
             label="Valor mínimo (R$)"
-            inputMode="numeric"
+            inputMode="decimal"
             value={budgetMin}
             onChange={(changeEvent) => setBudgetMin(changeEvent.target.value)}
           />
           <Field
             id="evento-valor-max"
             label="Valor máximo (R$)"
-            inputMode="numeric"
+            inputMode="decimal"
             value={budgetMax}
             onChange={(changeEvent) => setBudgetMax(changeEvent.target.value)}
           />
