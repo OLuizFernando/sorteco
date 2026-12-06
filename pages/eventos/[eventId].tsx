@@ -97,6 +97,7 @@ function LinkBox({
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleCopy() {
     try {
@@ -110,8 +111,19 @@ function LinkBox({
 
   async function handleRotate() {
     setBusy(true);
-    await api(`/api/events/${eventId}/access-token`, { method: "POST" });
+    setError(null);
+    const result = await api(`/api/events/${eventId}/access-token`, {
+      method: "POST",
+    });
     setBusy(false);
+
+    // Se falhou, a caixa continua aberta com o motivo: o link antigo ainda
+    // vale, e o anfitrião precisa saber disso antes de mandar mensagem.
+    if (!result.ok) {
+      setError(`${result.error.message} ${result.error.action}`);
+      return;
+    }
+
     setConfirming(false);
     await onRotated();
   }
@@ -150,12 +162,20 @@ function LinkBox({
               confirmLabel="Gerar novo link"
               busy={busy}
               onConfirm={() => void handleRotate()}
-              onCancel={() => setConfirming(false)}
+              onCancel={() => {
+                setConfirming(false);
+                setError(null);
+              }}
             >
               <p className="font-semibold">
                 O link atual vai parar de funcionar. Use isso se o link caiu em
                 mãos erradas, e mande o novo para a turma.
               </p>
+              {error ? (
+                <p role="alert" className="mt-2 font-semibold text-danger">
+                  {error}
+                </p>
+              ) : null}
             </ConfirmBox>
           ) : (
             <button
