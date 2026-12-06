@@ -7,6 +7,15 @@ import webserver from "infra/webserver";
 import user, { type User } from "models/user";
 import session from "models/session";
 
+type MailcatcherMessage = {
+  id: number;
+  sender: string;
+  recipients: string[];
+  subject: string;
+  text?: string;
+  html?: string;
+};
+
 const emailHttpUrl = `http://${process.env.EMAIL_HTTP_HOST}:${process.env.EMAIL_HTTP_PORT}`;
 
 async function waitForAllServices() {
@@ -51,6 +60,65 @@ function headersFromUniqueIp(extraHeaders: Record<string, string> = {}) {
   };
 }
 
+async function listEmails(): Promise<MailcatcherMessage[]> {
+  const emailListResponse = await fetch(`${emailHttpUrl}/messages`);
+
+  return await emailListResponse.json();
+}
+
+async function withText(emailItem: MailcatcherMessage) {
+  const [emailTextResponse, emailHtmlResponse] = await Promise.all([
+    fetch(`${emailHttpUrl}/messages/${emailItem.id}.plain`),
+    fetch(`${emailHttpUrl}/messages/${emailItem.id}.html`),
+  ]);
+
+  emailItem.text = await emailTextResponse.text();
+  emailItem.html = emailHtmlResponse.ok
+    ? await emailHtmlResponse.text()
+    : undefined;
+
+  return emailItem;
+}
+
+// O envio acontece depois da resposta (`waitUntil`), para a rota responder no
+// mesmo tempo com e sem conta. Quem espera pelo e-mail espera aqui, e pelo
+// destinatário: o e-mail de outro cenário pode chegar fora de ordem.
+async function waitForEmailTo(recipient: string): Promise<MailcatcherMessage> {
+  return await retry(
+    async () => {
+      const emailList = await listEmails();
+      const found = emailList
+        .reverse()
+        .find((emailItem) => emailItem.recipients.includes(`<${recipient}>`));
+
+      if (!found) throw new Error(`Nenhum e-mail para ${recipient} ainda.`);
+
+      return await withText(found);
+    },
+    { retries: 30, minTimeout: 10, maxTimeout: 200 },
+  );
+}
+
+async function getEmailsTo(recipient: string): Promise<MailcatcherMessage[]> {
+  const emailList = await listEmails();
+
+  return emailList.filter((emailItem) =>
+    emailItem.recipients.includes(`<${recipient}>`),
+  );
+}
+
+// Afirmar que nenhum e-mail saiu só vale depois de dar tempo ao envio em
+// segundo plano.
+async function settleBackgroundEmails(waitInMilliseconds = 500) {
+  await new Promise((resolve) => setTimeout(resolve, waitInMilliseconds));
+}
+
+// O token do magic link só existe no e-mail: o banco guarda o sha256.
+function extractLoginToken(text: string): string | null {
+  const match = text.match(/\/entrar\/confirmar\?token=([A-Za-z0-9_-]+)/);
+  return match ? match[1] : null;
+}
+
 // Cria a conta pelo model, não pela API: os testes que precisam de alguém
 // logado não deveriam quebrar por causa de uma mudança na rota de login.
 async function createUser(
@@ -86,6 +154,10 @@ const orchestrator = {
   clearDatabase,
   runPendingMigrations,
   headersFromUniqueIp,
+  waitForEmailTo,
+  getEmailsTo,
+  settleBackgroundEmails,
+  extractLoginToken,
 };
 
 export default orchestrator;

@@ -1,0 +1,44 @@
+import type { NextApiResponse } from "next";
+import { createRouter } from "next-connect";
+import { waitUntil } from "@vercel/functions";
+import controller, {
+  type ApiRequest,
+  type RateLimitRule,
+} from "infra/controller";
+import loginToken from "models/loginToken";
+import user from "models/user";
+
+const loginTokenRateLimit: RateLimitRule[] = [
+  { scope: "login-tokens:ip", by: "ip", limit: 10, windowInSeconds: 900 },
+  {
+    scope: "login-tokens:email",
+    by: "body:email",
+    limit: 3,
+    windowInSeconds: 900,
+  },
+];
+
+export default createRouter<ApiRequest, NextApiResponse>()
+  .use(controller.injectAnonymousOrAuthenticatedUser)
+  .post(
+    controller.canRequest("create:login_token"),
+    controller.rateLimit(loginTokenRateLimit),
+    postHandler,
+  )
+  .handler(controller.errorHandlers);
+
+async function postHandler(request: ApiRequest, response: NextApiResponse) {
+  const emailAddress = user.validateEmail(request.body?.email);
+
+  // A resposta não espera o envio e é igual para quem tem e quem não tem
+  // conta: o formulário de login não pode virar consulta de quem usa o Sorteco.
+  waitUntil(
+    loginToken.createAndSend(emailAddress).catch((error) => {
+      console.error("Falha ao enviar o magic link", {
+        cause: error instanceof Error ? error.message : error,
+      });
+    }),
+  );
+
+  return response.status(202).json({});
+}
