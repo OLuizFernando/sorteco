@@ -53,6 +53,7 @@ async function addMany(
     // `FOR UPDATE` no evento: um sorteio no mesmo instante espera esta
     // transação, e não sorteia sem a pessoa que está entrando.
     const lockedEvent = await lockEvent(client, eventId as string);
+    event.assertNotArchived(lockedEvent.exchange_date);
 
     if (lockedEvent.drawn_at) {
       throw new ConflictError({
@@ -115,6 +116,7 @@ async function rename(
   rawName: unknown,
 ): Promise<Participant> {
   const ownedEvent = await event.findOwnedOrThrow(eventId, ownerUserId);
+  event.assertNotArchived(ownedEvent.exchange_date);
   const current = await findInEventOrThrow(ownedEvent.id, participantId);
   const name = validateName(rawName);
 
@@ -159,6 +161,7 @@ async function remove(
 
   await postgres.withTransaction(async (client) => {
     const lockedEvent = await lockEvent(client, ownedEvent.id);
+    event.assertNotArchived(lockedEvent.exchange_date);
 
     if (lockedEvent.drawn_at) {
       throw new ConflictError({

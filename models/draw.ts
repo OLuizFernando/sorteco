@@ -94,6 +94,7 @@ async function reset(eventId: unknown, ownerUserId: string): Promise<void> {
 
   await postgres.withTransaction(async (client) => {
     const lockedEvent = await lockEvent(client, ownedEvent.id);
+    event.assertNotArchived(lockedEvent.exchange_date);
 
     await client.query({
       text: "DELETE FROM draw_assignments WHERE event_id = $1;",

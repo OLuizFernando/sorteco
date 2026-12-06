@@ -153,12 +153,7 @@ async function update(
 ): Promise<Event> {
   const current = await findOwnedOrThrow(eventId, userId);
 
-  if (current.archived) {
-    throw new ValidationError({
-      message: "Este evento já aconteceu e não pode mais ser alterado.",
-      action: "Crie um novo evento para a próxima troca.",
-    });
-  }
+  assertNotArchived(current.exchange_date);
 
   const changes = pickEditable(rawInput);
   const merged = validateInput(
@@ -201,6 +196,17 @@ async function update(
   return withArchived(results.rows[0]);
 }
 
+// Evento arquivado é modo leitura. Quem altera algo do evento chama isto com a
+// data lida dentro da própria transação (ou logo depois da checagem de posse).
+function assertNotArchived(exchangeDate: string): void {
+  if (isArchived(exchangeDate)) {
+    throw new ValidationError({
+      message: "Este evento já aconteceu e não pode mais ser alterado.",
+      action: "Crie um novo evento para a próxima troca.",
+    });
+  }
+}
+
 async function remove(eventId: unknown, userId: string): Promise<void> {
   const current = await findOwnedOrThrow(eventId, userId);
 
@@ -216,6 +222,7 @@ async function rotateAccessToken(
   userId: string,
 ): Promise<string> {
   const current = await findOwnedOrThrow(eventId, userId);
+  assertNotArchived(current.exchange_date);
 
   const results = await postgres.query<{ access_token: string }>({
     text: `
@@ -372,6 +379,7 @@ const event = {
   create,
   listByOwner,
   findOwnedOrThrow,
+  assertNotArchived,
   update,
   remove,
   rotateAccessToken,
