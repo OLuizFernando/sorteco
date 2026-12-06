@@ -185,8 +185,8 @@ async function addParticipants(
   return await participant.addMany(eventId, ownerUserId, names);
 }
 
-// O sorteio de verdade chega na Task 9; para testar as regras de "depois do
-// sorteio" basta o evento marcado como sorteado.
+// Para as regras de "depois do sorteio" que não dependem dos pares, basta o
+// evento marcado como sorteado.
 async function markEventAsDrawn(eventId: string) {
   await postgres.query({
     text: "UPDATE events SET drawn_at = now() WHERE id = $1;",
@@ -194,7 +194,18 @@ async function markEventAsDrawn(eventId: string) {
   });
 }
 
+// Evento pronto para sortear: anfitrião + os nomes dados.
+async function createEventWithParticipants(names: string[] = ["Ana", "Bruno"]) {
+  const session = await createUserWithSession({ name: "Anfitriã" });
+  const createdEvent = await createEvent(session.user.id);
+  await participant.addMany(createdEvent.id, session.user.id, names);
+  const participants = await participant.listByEvent(createdEvent.id);
+
+  return { ...session, createdEvent, participants };
+}
+
 const orchestrator = {
+  createEventWithParticipants,
   addParticipants,
   markEventAsDrawn,
   dateFromToday,
