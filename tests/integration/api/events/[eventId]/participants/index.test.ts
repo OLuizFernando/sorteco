@@ -64,10 +64,31 @@ describe("/api/events/[eventId]/participants", () => {
     );
 
     expect(response.status).toBe(400);
-    expect((await response.json()).details).toEqual({ duplicates: ["carla"] });
+    const body = await response.json();
+    expect(body.details).toEqual({ duplicates: [["Carla", "carla"]] });
+    expect(body.message).toBe(
+      "Estes nomes ficariam repetidos na lista: Carla e carla.",
+    );
 
     const stored = await participant.listByEvent(createdEvent.id);
     expect(stored.map((item) => item.name)).toEqual([host.name]);
+  });
+
+  test("Every spelling of the same name comes in one group", async () => {
+    const { createdEvent, cookie } = await setup();
+
+    const response = await addNames(
+      createdEvent.id,
+      ["Ana", "Bia", " ana ", "Ána", "bia"],
+      cookie,
+    );
+
+    expect((await response.json()).details).toEqual({
+      duplicates: [
+        ["Ana", "ana", "Ána"],
+        ["Bia", "bia"],
+      ],
+    });
   });
 
   test("Duplicate of an existing name, ignoring accents", async () => {
@@ -77,7 +98,11 @@ describe("/api/events/[eventId]/participants", () => {
     const response = await addNames(createdEvent.id, ["Ána"], cookie);
 
     expect(response.status).toBe(400);
-    expect((await response.json()).details).toEqual({ duplicates: ["Ána"] });
+    // O grupo traz o nome que já estava na lista, para o anfitrião ver com
+    // quem o novo bate.
+    expect((await response.json()).details).toEqual({
+      duplicates: [["Ana", "Ána"]],
+    });
   });
 
   test("Duplicate of the host's own name", async () => {

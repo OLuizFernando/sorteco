@@ -62,19 +62,12 @@ async function addMany(
       });
     }
 
-    const existing = await client.query<{ name_key: string }>({
-      text: "SELECT name_key FROM participants WHERE event_id = $1;",
+    const existing = await client.query<{ name: string; name_key: string }>({
+      text: "SELECT name, name_key FROM participants WHERE event_id = $1 ORDER BY created_at;",
       values: [lockedEvent.id],
     });
 
-    const takenKeys = new Set(existing.rows.map((row) => row.name_key));
-    const duplicates: string[] = [];
-
-    for (const name of names) {
-      const key = normalizeName(name);
-      if (takenKeys.has(key)) duplicates.push(name);
-      takenKeys.add(key);
-    }
+    const duplicates = findDuplicateGroups(existing.rows, names);
 
     if (duplicates.length > 0) {
       throw duplicateError(duplicates);
@@ -97,7 +90,7 @@ async function addMany(
         values: [lockedEvent.id, names, names.map(normalizeName)],
       })
       .catch((error) => {
-        if (postgres.isUniqueViolation(error)) throw duplicateError(names);
+        if (postgres.isUniqueViolation(error)) throw concurrentDuplicateError();
         throw error;
       });
 
@@ -139,7 +132,12 @@ async function rename(
 
     return results.rows[0];
   } catch (error) {
-    if (postgres.isUniqueViolation(error)) throw duplicateError([name]);
+    if (postgres.isUniqueViolation(error)) {
+      throw new ValidationError({
+        message: `Já tem alguém chamado "${name}" na lista.`,
+        action: "Use um sobrenome ou apelido para diferenciar.",
+      });
+    }
     throw error;
   }
 }
@@ -267,14 +265,43 @@ function validateNameList(raw: unknown): string[] {
   return raw.map(validateName);
 }
 
-function duplicateError(duplicates: string[]) {
+// Cada grupo junta as grafias que viram o mesmo nome na lista: a que já
+// estava lá (se houver) e as que chegaram agora, na ordem em que vieram.
+function findDuplicateGroups(
+  existing: Array<{ name: string; name_key: string }>,
+  incoming: string[],
+): string[][] {
+  const groups = new Map<string, string[]>();
+
+  for (const row of existing) groups.set(row.name_key, [row.name]);
+
+  for (const name of incoming) {
+    const key = normalizeName(name);
+    groups.set(key, [...(groups.get(key) ?? []), name]);
+  }
+
+  return [...groups.values()].filter((group) => group.length > 1);
+}
+
+function joinNames(names: string[]) {
+  return names.length === 1
+    ? names[0]
+    : `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`;
+}
+
+function duplicateError(duplicates: string[][]) {
   return new ValidationError({
-    message:
-      duplicates.length === 1
-        ? `O nome "${duplicates[0]}" já está na lista.`
-        : `Estes nomes já estão na lista: ${duplicates.join(", ")}.`,
+    message: `Estes nomes ficariam repetidos na lista: ${duplicates.map(joinNames).join("; ")}.`,
     action: "Use um sobrenome ou apelido para diferenciar.",
     details: { duplicates },
+  });
+}
+
+// Outra requisição adicionou um desses nomes no mesmo instante.
+function concurrentDuplicateError() {
+  return new ConflictError({
+    message: "Alguém acabou de adicionar um desses nomes à lista.",
+    action: "Confira a lista e tente de novo.",
   });
 }
 

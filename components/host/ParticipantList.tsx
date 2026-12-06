@@ -80,14 +80,7 @@ export default function ParticipantList({
     setWarnings([]);
 
     if (!result.ok) {
-      const duplicates = result.error.details?.duplicates as
-        | string[]
-        | undefined;
-      setError(
-        duplicates
-          ? `${duplicates.length === 1 ? "Este nome já está" : "Estes nomes já estão"} na lista: ${duplicates.join(", ")}. Use um sobrenome ou apelido para diferenciar.`
-          : result.error.message,
-      );
+      setError(`${result.error.message} ${result.error.action}`);
       return;
     }
 
