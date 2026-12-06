@@ -35,4 +35,19 @@ describe("utils/shareMessages", () => {
       "https://wa.me/?text=a%20b%26c",
     );
   });
+
+  // A frase fixa é "O amigo secreto ___ já tem lista": o nome do evento
+  // precisa encaixar sem repetir "amigo secreto" e sem erro de concordância.
+  describe("Event name inside the invite", () => {
+    test.each([
+      ["Amigo secreto da Família 2026", "da Família 2026"],
+      ["amigo secreto do trabalho", "do trabalho"],
+      ["Família 2026", '"Família 2026"'],
+      ["Natal", '"Natal"'],
+      ["Amigo secreto", '"Amigo secreto"'],
+      ["Dos primos", "dos primos"],
+    ])("%p → %p", (eventName, expected) => {
+      expect(shareMessages.inviteEventName(eventName)).toBe(expected);
+    });
+  });
 });

@@ -12,13 +12,6 @@ type Props = {
   pendingNames: string[];
 };
 
-// "Amigo secreto da firma" → "da firma", para a mensagem não repetir
-// "O amigo secreto Amigo secreto da firma".
-function inviteName(eventName: string) {
-  const stripped = eventName.replace(/^amigo\s+secreto\s*/i, "").trim();
-  return stripped || eventName;
-}
-
 function MessageCard({ message }: { message: Message }) {
   const [copied, setCopied] = useState(false);
 
@@ -73,7 +66,7 @@ export default function ShareMessages({
     {
       id: "convite",
       title: "Convite",
-      text: shareMessages.invite(inviteName(eventName), link),
+      text: shareMessages.invite(eventName, link),
     },
   ];
 
