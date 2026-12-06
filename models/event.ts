@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import postgres from "infra/postgres";
 import { NotFoundError, ValidationError } from "infra/errors";
 import { isArchived, isValidDate, todayInSaoPaulo } from "utils/dates";
+import user from "models/user";
+import participant from "models/participant";
 
 export type EventRecord = {
   id: string;
@@ -57,6 +59,17 @@ async function create(
   rawInput: Record<string, unknown>,
 ): Promise<Event> {
   const input = validateInput(pickEditable(rawInput), { isCreation: true });
+  const host = await user.findOneById(ownerUserId);
+
+  // O anfitrião entra na lista com o nome da conta; sem nome, não há como.
+  if (!host.name) {
+    throw new ValidationError({
+      message: "Diga como você se chama antes de criar um evento.",
+      action: "Preencha seu nome e tente de novo.",
+    });
+  }
+
+  const hostName = host.name;
 
   return await postgres.withTransaction(async (client) => {
     const results = await client.query<EventRecord>({
@@ -83,6 +96,8 @@ async function create(
       ],
     });
 
+    await participant.insertHost(client, results.rows[0].id, hostName);
+
     return withArchived(results.rows[0]);
   });
 }
@@ -94,7 +109,10 @@ async function listByOwner(userId: string): Promise<EventSummary[]> {
     text: `
       SELECT
         events.*,
-        0 AS participants_count
+        (
+          SELECT COUNT(*)::int FROM participants
+          WHERE participants.event_id = events.id
+        ) AS participants_count
       FROM
         events
       WHERE

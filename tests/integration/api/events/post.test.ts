@@ -60,6 +60,46 @@ describe("POST /api/events", () => {
       });
     });
 
+    test("The host joins the participants automatically", async () => {
+      const { cookie } = await orchestrator.createUserWithSession({
+        name: "Luiz Fernando",
+      });
+
+      const response = await createEvent(
+        { name: "Com anfitrião", exchange_date: orchestrator.dateFromToday(9) },
+        cookie,
+      );
+      const createdEvent = await response.json();
+
+      const participantsResponse = await fetch(
+        `${webserver.origin}/api/events/${createdEvent.id}/participants`,
+        { headers: orchestrator.headersFromUniqueIp({ cookie }) },
+      );
+
+      expect(await participantsResponse.json()).toEqual([
+        {
+          id: expect.any(String),
+          name: "Luiz Fernando",
+          is_host: true,
+          created_at: expect.any(String),
+          updated_at: expect.any(String),
+        },
+      ]);
+    });
+
+    test("A host without a name cannot create events yet", async () => {
+      const { cookie } = await orchestrator.createUserWithSession({
+        name: null,
+      });
+
+      const response = await createEvent(
+        { name: "Sem nome", exchange_date: orchestrator.dateFromToday(9) },
+        cookie,
+      );
+
+      expect(response.status).toBe(400);
+    });
+
     test("With every optional field", async () => {
       const { cookie } = await orchestrator.createUserWithSession();
 

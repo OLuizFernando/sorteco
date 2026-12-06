@@ -1,6 +1,7 @@
 import { InternalServerError } from "infra/errors";
 import type { User } from "models/user";
 import type { Event, EventSummary } from "models/event";
+import type { Participant } from "models/participant";
 
 // Toda permissão do sistema é declarada aqui. Uma feature desconhecida em
 // `can()` ou `filterOutput()` estoura na hora, em vez de liberar acesso por
@@ -124,6 +125,16 @@ function filterOutput(
     return ownerEventOutput(resource as Event);
   }
 
+  // O painel do anfitrião vê a lista de nomes. Tamanhos, observações e
+  // interesses são do próprio participante e não passam por aqui.
+  if (feature === "manage:participants") {
+    if (Array.isArray(resource)) {
+      return (resource as Participant[]).map(hostParticipantOutput);
+    }
+
+    return hostParticipantOutput(resource as Participant);
+  }
+
   throw new InternalServerError({
     cause: `Nenhuma saída definida para a feature "${feature}".`,
   });
@@ -143,6 +154,16 @@ function ownerEventOutput(eventResource: Event) {
     archived: eventResource.archived,
     created_at: eventResource.created_at,
     updated_at: eventResource.updated_at,
+  };
+}
+
+function hostParticipantOutput(participantResource: Participant) {
+  return {
+    id: participantResource.id,
+    name: participantResource.name,
+    is_host: participantResource.is_host,
+    created_at: participantResource.created_at,
+    updated_at: participantResource.updated_at,
   };
 }
 

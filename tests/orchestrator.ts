@@ -7,6 +7,7 @@ import webserver from "infra/webserver";
 import user, { type User } from "models/user";
 import session from "models/session";
 import event from "models/event";
+import participant from "models/participant";
 import { todayInSaoPaulo } from "utils/dates";
 
 type MailcatcherMessage = {
@@ -176,7 +177,26 @@ async function moveEventDate(eventId: string, exchangeDate: string) {
   });
 }
 
+async function addParticipants(
+  eventId: string,
+  ownerUserId: string,
+  names: string[],
+) {
+  return await participant.addMany(eventId, ownerUserId, names);
+}
+
+// O sorteio de verdade chega na Task 9; para testar as regras de "depois do
+// sorteio" basta o evento marcado como sorteado.
+async function markEventAsDrawn(eventId: string) {
+  await postgres.query({
+    text: "UPDATE events SET drawn_at = now() WHERE id = $1;",
+    values: [eventId],
+  });
+}
+
 const orchestrator = {
+  addParticipants,
+  markEventAsDrawn,
   dateFromToday,
   createEvent,
   moveEventDate,
