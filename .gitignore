@@ -1,1 +1,21 @@
+node_modules
+.next
+out
+
+# Log do `next dev` durante a suíte: é onde aparece o console.error de um job
+# que roda em segundo plano (ver .github/workflows/tests.yaml)
+.next-dev.log
+
+# variáveis de ambiente reais (o .env.development é versionado de propósito:
+# só contém credenciais dos containers locais)
+.env
+.env.local
+.env*.local
+
+.vercel
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Scratch das skills do superpowers (ledger, briefs, review packages)
 .superpowers/

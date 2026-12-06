@@ -1,0 +1,26 @@
+name: Automated Tests
+
+on: pull_request
+
+jobs:
+  jest:
+    name: Jest Ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: "package.json"
+      - run: npm ci
+      - run: npm test
+        id: jest
+
+      # O que quebra na suíte não está sempre na saída do Jest: algo que roda
+      # no servidor (o envio de e-mail, por exemplo) reporta a causa
+      # pelo console.error do servidor, que vai para este arquivo.
+      - name: Log do servidor
+        if: failure() && steps.jest.outcome == 'failure'
+        run: |
+          echo "::group::.next-dev.log"
+          tail -n 400 .next-dev.log || echo "sem log do servidor"
+          echo "::endgroup::"
