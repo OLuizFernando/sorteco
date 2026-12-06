@@ -1,0 +1,19 @@
+# Sem `name`, o Compose deriva o nome do projeto do diretório do arquivo — que
+# aqui é "infra", igual ao dos projetos irmãos — e um `services:up` daqui
+# recriaria os containers deles.
+name: sorteco
+
+services:
+  postgres:
+    container_name: "postgres-sorteco-dev"
+    image: "postgres:16.0-alpine3.18"
+    env_file:
+      - ../.env.development
+    ports:
+      - "5432:5432"
+  mailcatcher:
+    container_name: "mailcatcher-sorteco-dev"
+    image: "sj26/mailcatcher"
+    ports:
+      - "1025:1025"
+      - "1080:1080"
