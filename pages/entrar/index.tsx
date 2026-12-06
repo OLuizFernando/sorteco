@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import type { GetServerSideProps } from "next";
-import { EnvelopeSimple, GoogleLogo } from "@phosphor-icons/react";
+import { EnvelopeSimple } from "@phosphor-icons/react";
 import AuthLayout from "components/AuthLayout";
 import Button, { buttonClasses } from "components/Button";
 import Field from "components/Field";
+import GoogleMark from "components/GoogleMark";
 import Notice from "components/Notice";
 import pageSession from "infra/pageSession";
 import { api } from "utils/api";
@@ -104,7 +105,7 @@ export default function SignIn({ next, googleError }: Props) {
         href={`/api/oauth/google?next=${encodeURIComponent(next)}`}
         className={buttonClasses({ variant: "secondary", block: true })}
       >
-        <GoogleLogo />
+        <GoogleMark />
         Entrar com o Google
       </a>
 
