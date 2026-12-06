@@ -6,6 +6,8 @@ import migrator from "models/migrator";
 import webserver from "infra/webserver";
 import user, { type User } from "models/user";
 import session from "models/session";
+import event from "models/event";
+import { todayInSaoPaulo } from "utils/dates";
 
 type MailcatcherMessage = {
   id: number;
@@ -147,7 +149,37 @@ async function createUserWithSession(
   };
 }
 
+// Uma data N dias depois de hoje (no fuso de São Paulo), no formato do banco.
+function dateFromToday(days: number): string {
+  const today = new Date(`${todayInSaoPaulo()}T12:00:00Z`);
+  today.setUTCDate(today.getUTCDate() + days);
+  return today.toISOString().slice(0, 10);
+}
+
+async function createEvent(
+  ownerUserId: string,
+  input: Record<string, unknown> = {},
+) {
+  return await event.create(ownerUserId, {
+    name: faker.lorem.words(2),
+    exchange_date: dateFromToday(30),
+    ...input,
+  });
+}
+
+// Eventos passados não podem ser criados pela API; o teste chega lá mudando a
+// data direto no banco.
+async function moveEventDate(eventId: string, exchangeDate: string) {
+  await postgres.query({
+    text: "UPDATE events SET exchange_date = $2 WHERE id = $1;",
+    values: [eventId, exchangeDate],
+  });
+}
+
 const orchestrator = {
+  dateFromToday,
+  createEvent,
+  moveEventDate,
   createUser,
   createUserWithSession,
   waitForAllServices,

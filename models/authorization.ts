@@ -1,5 +1,6 @@
 import { InternalServerError } from "infra/errors";
 import type { User } from "models/user";
+import type { Event, EventSummary } from "models/event";
 
 // Toda permissão do sistema é declarada aqui. Uma feature desconhecida em
 // `can()` ou `filterOutput()` estoura na hora, em vez de liberar acesso por
@@ -106,9 +107,43 @@ function filterOutput(
     };
   }
 
+  // Só o dono chega aqui (as rotas do anfitrião conferem a posse), então o
+  // `access_token` do link vai junto: é ele que o painel compartilha.
+  if (
+    feature === "create:event" ||
+    feature === "read:event:self" ||
+    feature === "update:event:self"
+  ) {
+    if (Array.isArray(resource)) {
+      return (resource as EventSummary[]).map((item) => ({
+        ...ownerEventOutput(item),
+        participants_count: Number(item.participants_count),
+      }));
+    }
+
+    return ownerEventOutput(resource as Event);
+  }
+
   throw new InternalServerError({
     cause: `Nenhuma saída definida para a feature "${feature}".`,
   });
+}
+
+function ownerEventOutput(eventResource: Event) {
+  return {
+    id: eventResource.id,
+    name: eventResource.name,
+    exchange_date: eventResource.exchange_date,
+    budget_min_cents: eventResource.budget_min_cents,
+    budget_max_cents: eventResource.budget_max_cents,
+    location: eventResource.location,
+    description: eventResource.description,
+    access_token: eventResource.access_token,
+    drawn_at: eventResource.drawn_at,
+    archived: eventResource.archived,
+    created_at: eventResource.created_at,
+    updated_at: eventResource.updated_at,
+  };
 }
 
 function validateActor(actor: Actor) {
