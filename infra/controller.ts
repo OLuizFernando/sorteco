@@ -68,7 +68,10 @@ function onErrorHandler(
   return response.status(publicErrorObject.statusCode).json(publicErrorObject);
 }
 
-function setSessionCookie(sessionToken: string, response: NextApiResponse) {
+function setSessionCookie(
+  sessionToken: string,
+  response: { setHeader(name: string, value: string): unknown },
+) {
   const setCookie = cookie.serialize("session_id", sessionToken, {
     path: "/",
     maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,

@@ -1,5 +1,6 @@
 import orchestrator from "tests/orchestrator";
 import webserver from "infra/webserver";
+import postgres from "infra/postgres";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -103,5 +104,33 @@ describe("Host manages an event", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/boas-vindas");
+  });
+
+  // "30 dias, renovada a cada uso": abrir o painel empurra a validade.
+  test("Opening the panel renews the session", async () => {
+    const { cookie, session } = await orchestrator.createUserWithSession({
+      name: "Anfitriã",
+    });
+    await postgres.query({
+      text: "UPDATE sessions SET expires_at = now() + interval '1 day' WHERE id = $1;",
+      values: [session.id],
+    });
+
+    const response = await fetch(`${webserver.origin}/eventos`, {
+      headers: orchestrator.headersFromUniqueIp({ cookie }),
+      redirect: "manual",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toContain("session_id=");
+
+    const results = await postgres.query({
+      text: "SELECT expires_at FROM sessions WHERE id = $1;",
+      values: [session.id],
+    });
+    const daysLeft =
+      (new Date(results.rows[0].expires_at).getTime() - Date.now()) /
+      86_400_000;
+    expect(daysLeft).toBeGreaterThan(29);
   });
 });

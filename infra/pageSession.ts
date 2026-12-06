@@ -2,10 +2,12 @@ import type { GetServerSidePropsContext } from "next";
 import session from "models/session";
 import user, { type User } from "models/user";
 import { UnauthorizedError } from "infra/errors";
+import controller from "infra/controller";
 import { loginPathFor } from "utils/loginRedirect";
 
 // O `getServerSideProps` das telas do anfitrião: devolve a conta da sessão do
-// cookie, ou null. Não renova a sessão: quem renova é a API (`GET /api/user`).
+// cookie, ou null. Cada tela aberta renova a sessão ("30 dias, renovada a cada
+// uso"), no banco e no cookie, como faz o `GET /api/user`.
 async function findUser(
   context: GetServerSidePropsContext,
 ): Promise<User | null> {
@@ -14,6 +16,8 @@ async function findUser(
 
   try {
     const found = await session.findOneValidByToken(token);
+    await session.renewById(found.id);
+    controller.setSessionCookie(token, context.res);
     return await user.findOneById(found.user_id);
   } catch (error) {
     if (error instanceof UnauthorizedError) return null;
