@@ -45,7 +45,8 @@ async function replace(
   const alreadySaved = new Set(
     (await listInterestSlugs([owner.id])).map((row) => row.slug),
   );
-  const input = validateInput(rawInput, alreadySaved);
+  const customParentsSaved = await listCustomParents(owner.id);
+  const input = validateInput(rawInput, alreadySaved, customParentsSaved);
 
   await postgres.withTransaction(async (client) => {
     await client.query({
@@ -153,6 +154,14 @@ async function listInterestSlugs(participantIds: string[]) {
 
 // Junta interesses e "outros" aos participantes, com os rótulos do catálogo.
 // Duas consultas para a lista inteira, e não duas por pessoa.
+async function listCustomParents(participantId: string): Promise<Set<string>> {
+  const results = await postgres.query<{ parent_slug: string }>({
+    text: "SELECT DISTINCT parent_slug FROM participant_custom_interests WHERE participant_id = $1;",
+    values: [participantId],
+  });
+  return new Set(results.rows.map((row) => row.parent_slug));
+}
+
 async function attachInterests(
   participants: Participant[],
 ): Promise<PublicParticipant[]> {
@@ -200,7 +209,11 @@ async function attachInterests(
   }));
 }
 
-function validateInput(raw: unknown, alreadySaved: Set<string>): ProfileInput {
+function validateInput(
+  raw: unknown,
+  alreadySaved: Set<string>,
+  customParentsSaved: Set<string>,
+): ProfileInput {
   const body = (raw ?? {}) as Record<string, unknown>;
 
   if (!Array.isArray(body.interests) || !Array.isArray(body.custom_interests)) {
@@ -233,7 +246,7 @@ function validateInput(raw: unknown, alreadySaved: Set<string>): ProfileInput {
 
     if (
       typeof parentSlug !== "string" ||
-      !catalogIndex.isValidCustomParent(parentSlug)
+      !catalogIndex.isValidCustomParent(parentSlug, customParentsSaved)
     ) {
       throw invalid("Este lugar não aceita um interesse escrito à mão.");
     }

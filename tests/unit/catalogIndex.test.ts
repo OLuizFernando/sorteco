@@ -85,4 +85,17 @@ describe("catalogIndex", () => {
     expect(index.find("musica.rock.fita")?.node.label).toBe("Fita K7");
     expect(index.isValidCustomParent("musica.antigo")).toBe(false);
   });
+
+  // Quem já tinha um "Outro" num lugar que saiu do catálogo continua podendo
+  // salvar o perfil: o lugar vale para esse texto que já existia.
+  test("A deprecated parent stays valid for customs already saved there", () => {
+    const index = createCatalogIndex(testCatalog);
+    const saved = new Set(["musica.antigo"]);
+
+    expect(index.isValidCustomParent("musica.antigo", saved)).toBe(true);
+    expect(index.isValidCustomParent("musica.antigo", new Set())).toBe(false);
+    expect(
+      index.isValidCustomParent("nao-existe", new Set(["nao-existe"])),
+    ).toBe(false);
+  });
 });

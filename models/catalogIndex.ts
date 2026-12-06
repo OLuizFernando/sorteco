@@ -46,11 +46,18 @@ export function createCatalogIndex(nodes: CatalogNode[]) {
 
   // "+ Outro" existe em categorias e subcategorias, e a busca manda o que não
   // achou para a área geral "outros". Item não recebe "Outro".
-  function isValidCustomParent(path: string): boolean {
+  // `alreadySaved`: lugares onde a pessoa já tem um "Outro" guardado. Um
+  // lugar que saiu do catálogo continua valendo para eles, senão o perfil
+  // inteiro deixaria de salvar.
+  function isValidCustomParent(
+    path: string,
+    alreadySaved: Set<string> = new Set(),
+  ): boolean {
     if (path === CUSTOM_GENERAL_PARENT) return true;
 
     const entry = entries.get(path);
-    return Boolean(entry && !entry.deprecated && entry.depth <= 2);
+    if (!entry || entry.depth > 2) return false;
+    return !entry.deprecated || alreadySaved.has(path);
   }
 
   // O item leva o nome da subcategoria junto ("Corrida: Tênis de corrida"),
