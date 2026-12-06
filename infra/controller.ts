@@ -20,6 +20,7 @@ import user from "models/user";
 import rateLimit, { type RateLimitResult } from "models/rateLimit";
 import { ipRateLimitKey } from "utils/ipRateLimitKey";
 import { rateLimitTextKey } from "utils/rateLimitTextKey";
+import { safeErrorForLog } from "utils/safeErrorForLog";
 
 // Toda rota recebe o autor da requisição em `context.user` — anônimo ou
 // autenticado —, então nenhum handler precisa saber de onde ele veio.
@@ -63,7 +64,7 @@ function onErrorHandler(
   // nunca para o corpo da resposta.
   const publicErrorObject = new InternalServerError({ cause: error });
 
-  console.error(publicErrorObject);
+  console.error(safeErrorForLog(publicErrorObject));
 
   return response.status(publicErrorObject.statusCode).json(publicErrorObject);
 }

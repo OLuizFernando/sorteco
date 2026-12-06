@@ -7,6 +7,7 @@ import controller, {
 } from "infra/controller";
 import loginToken from "models/loginToken";
 import user from "models/user";
+import { safeErrorForLog } from "utils/safeErrorForLog";
 
 const loginTokenRateLimit: RateLimitRule[] = [
   { scope: "login-tokens:ip", by: "ip", limit: 10, windowInSeconds: 900 },
@@ -34,9 +35,10 @@ async function postHandler(request: ApiRequest, response: NextApiResponse) {
   // conta: o formulário de login não pode virar consulta de quem usa o Sorteco.
   waitUntil(
     loginToken.createAndSend(emailAddress).catch((error) => {
-      console.error("Falha ao enviar o magic link", {
-        cause: error instanceof Error ? error.message : error,
-      });
+      // A mensagem de erro do SMTP pode repetir o destinatário: só o tipo
+      // e o código vão para o log.
+      const { name, code } = safeErrorForLog(error);
+      console.error("Falha ao enviar o magic link", { name, code });
     }),
   );
 

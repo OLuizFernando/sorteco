@@ -6,6 +6,7 @@ import controller, {
 } from "infra/controller";
 import googleOAuth from "infra/google-oauth";
 import { safeReturnPath } from "utils/loginRedirect";
+import { safeErrorForLog } from "utils/safeErrorForLog";
 import {
   GOOGLE_OAUTH_ERROR_PARAM,
   type GoogleOAuthErrorCode,
@@ -36,7 +37,7 @@ export default createRouter<ApiRequest, NextApiResponse>()
   .handler({
     onNoMatch: controller.errorHandlers.onNoMatch,
     onError: (error, _request, response) => {
-      console.error(error);
+      console.error(safeErrorForLog(error));
       redirectToLoginWithError(response, "falhou");
     },
   });

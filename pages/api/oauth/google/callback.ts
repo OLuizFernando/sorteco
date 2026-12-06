@@ -10,6 +10,7 @@ import googleOAuth from "infra/google-oauth";
 import googleSignIn from "models/googleSignIn";
 import session from "models/session";
 import { ForbiddenError } from "infra/errors";
+import { safeErrorForLog } from "utils/safeErrorForLog";
 import {
   GOOGLE_OAUTH_ERROR_PARAM,
   type GoogleOAuthErrorCode,
@@ -40,7 +41,7 @@ export default createRouter<ApiRequest, NextApiResponse>()
     // Navegação de página: erro vira tela de login com recado, não JSON. A
     // causa fica no log do servidor, como em qualquer 500 do projeto.
     onError: (error, _request, response) => {
-      console.error(error);
+      console.error(safeErrorForLog(error));
       finishWithError(response, "falhou");
     },
   });
