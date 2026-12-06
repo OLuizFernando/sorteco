@@ -8,6 +8,7 @@ import user, { type User } from "models/user";
 import session from "models/session";
 import event from "models/event";
 import participant from "models/participant";
+import draw from "models/draw";
 import { todayInSaoPaulo } from "utils/dates";
 
 type MailcatcherMessage = {
@@ -204,7 +205,21 @@ async function createEventWithParticipants(names: string[] = ["Ana", "Bruno"]) {
   return { ...session, createdEvent, participants };
 }
 
+async function runDraw(eventId: string, ownerUserId: string) {
+  return await draw.run(eventId, ownerUserId);
+}
+
+async function receiverOf(giverId: string): Promise<string> {
+  const results = await postgres.query({
+    text: "SELECT receiver_id FROM draw_assignments WHERE giver_id = $1;",
+    values: [giverId],
+  });
+  return results.rows[0].receiver_id;
+}
+
 const orchestrator = {
+  runDraw,
+  receiverOf,
   createEventWithParticipants,
   addParticipants,
   markEventAsDrawn,

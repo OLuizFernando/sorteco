@@ -2,6 +2,7 @@ import { InternalServerError } from "infra/errors";
 import type { User } from "models/user";
 import type { Event, EventSummary } from "models/event";
 import type { Participant } from "models/participant";
+import type { PublicEventView } from "models/publicEvent";
 
 // Toda permissão do sistema é declarada aqui. Uma feature desconhecida em
 // `can()` ou `filterOutput()` estoura na hora, em vez de liberar acesso por
@@ -133,6 +134,50 @@ function filterOutput(
     }
 
     return hostParticipantOutput(resource as Participant);
+  }
+
+  // Quem tem o link vê o evento e os perfis de todos. Nunca sai daqui o
+  // segredo do link, o dono, nem nada do sorteio além de "já foi feito".
+  if (feature === "read:event:public") {
+    const { event: eventResource, participants } = resource as PublicEventView;
+
+    return {
+      event: {
+        id: eventResource.id,
+        name: eventResource.name,
+        exchange_date: eventResource.exchange_date,
+        budget_min_cents: eventResource.budget_min_cents,
+        budget_max_cents: eventResource.budget_max_cents,
+        location: eventResource.location,
+        description: eventResource.description,
+        drawn: eventResource.drawn_at !== null,
+        archived: eventResource.archived,
+        december: eventResource.december,
+      },
+      participants: participants.map((item) => ({
+        id: item.id,
+        name: item.name,
+        is_host: item.is_host,
+        shirt_size: item.shirt_size,
+        pants_size: item.pants_size,
+        shoe_size: item.shoe_size,
+        notes: item.notes,
+        interests: item.interests.map((interest) => ({
+          path: interest.path,
+          label: interest.label,
+        })),
+        custom_interests: item.custom_interests.map((custom) => ({
+          parent_slug: custom.parent_slug,
+          parent_label: custom.parent_label,
+          text: custom.text,
+        })),
+      })),
+    };
+  }
+
+  if (feature === "create:reveal:public") {
+    const { receiver } = resource as { receiver: { id: string; name: string } };
+    return { receiver: { id: receiver.id, name: receiver.name } };
   }
 
   throw new InternalServerError({
