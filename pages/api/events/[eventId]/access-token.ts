@@ -1,3 +1,4 @@
+import authorization from "models/authorization";
 import type { NextApiResponse } from "next";
 import { createRouter } from "next-connect";
 import controller, { type ApiRequest } from "infra/controller";
@@ -10,10 +11,13 @@ export default createRouter<ApiRequest, NextApiResponse>()
 
 async function postHandler(request: ApiRequest, response: NextApiResponse) {
   const host = request.context.user;
-  const accessToken = await event.rotateAccessToken(
+  await event.rotateAccessToken(request.query.eventId, host.id as string);
+  const updated = await event.findOwnedOrThrow(
     request.query.eventId,
     host.id as string,
   );
 
-  return response.status(200).json({ access_token: accessToken });
+  return response
+    .status(200)
+    .json(authorization.filterOutput(host, "update:event:self", updated));
 }

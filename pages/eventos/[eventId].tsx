@@ -69,7 +69,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (
             "manage:participants",
             participants,
           ),
-          initialStatus: status,
+          initialStatus: authorization.filterOutput(
+            user,
+            "manage:draw",
+            status,
+          ),
         }),
       ),
     };

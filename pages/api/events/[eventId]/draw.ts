@@ -1,3 +1,4 @@
+import authorization from "models/authorization";
 import type { NextApiResponse } from "next";
 import { createRouter } from "next-connect";
 import controller, { type ApiRequest } from "infra/controller";
@@ -19,14 +20,20 @@ async function getHandler(request: ApiRequest, response: NextApiResponse) {
 
   response.setHeader("Cache-Control", "no-store");
 
-  return response.status(200).json(drawStatus);
+  return response
+    .status(200)
+    .json(authorization.filterOutput(host, "manage:draw", drawStatus));
 }
 
 async function postHandler(request: ApiRequest, response: NextApiResponse) {
   const host = request.context.user;
   const drawnAt = await draw.run(request.query.eventId, host.id as string);
 
-  return response.status(201).json({ drawn_at: drawnAt });
+  return response
+    .status(201)
+    .json(
+      authorization.filterOutput(host, "manage:draw", { drawn_at: drawnAt }),
+    );
 }
 
 async function deleteHandler(request: ApiRequest, response: NextApiResponse) {

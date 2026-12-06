@@ -2,6 +2,7 @@ import { InternalServerError } from "infra/errors";
 import type { User } from "models/user";
 import type { Event, EventSummary } from "models/event";
 import type { Participant } from "models/participant";
+import type { DrawStatusItem } from "models/draw";
 import type { PublicEventView, PublicParticipant } from "models/publicEvent";
 
 // Toda permissão do sistema é declarada aqui. Uma feature desconhecida em
@@ -134,6 +135,20 @@ function filterOutput(
     }
 
     return hostParticipantOutput(resource as Participant);
+  }
+
+  // O anfitrião vê quem já revelou, nunca o par. O sorteio feito volta só
+  // com a data.
+  if (feature === "manage:draw") {
+    if (Array.isArray(resource)) {
+      return (resource as DrawStatusItem[]).map((item) => ({
+        participant_id: item.participant_id,
+        name: item.name,
+        revealed: item.revealed,
+      }));
+    }
+
+    return { drawn_at: (resource as { drawn_at: Date }).drawn_at };
   }
 
   // Quem tem o link vê o evento e os perfis de todos. Nunca sai daqui o
