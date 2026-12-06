@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import orchestrator from "tests/orchestrator";
 import webserver from "infra/webserver";
 
@@ -7,13 +8,13 @@ beforeAll(async () => {
   await orchestrator.runPendingMigrations();
 });
 
-async function requestLoginLink(email: unknown) {
+async function requestLoginLink(email: unknown, next?: unknown) {
   return await fetch(`${webserver.origin}/api/login-tokens`, {
     method: "POST",
     headers: orchestrator.headersFromUniqueIp({
       "Content-Type": "application/json",
     }),
-    body: JSON.stringify({ email }),
+    body: JSON.stringify(next === undefined ? { email } : { email, next }),
   });
 }
 
@@ -74,6 +75,31 @@ describe("POST /api/login-tokens", () => {
 
       expect(response.status).toBe(429);
       expect((await response.json()).name).toBe("TooManyRequestsError");
+    });
+  });
+
+  // Quem abriu o painel de um evento sem sessão volta para ele depois de
+  // entrar pelo e-mail, como já acontece pelo Google.
+  describe("Return path", () => {
+    test("The link carries a path of the site", async () => {
+      // Endereço único: o Mailcatcher guarda os e-mails de rodadas anteriores.
+      const address = `volta-${randomUUID()}@example.com`;
+      await requestLoginLink(address, "/eventos/abc?x=1");
+
+      const sentEmail = await orchestrator.waitForEmailTo(address);
+      expect(sentEmail.text).toContain(
+        `&next=${encodeURIComponent("/eventos/abc?x=1")}`,
+      );
+    });
+
+    test("A path to another site is dropped", async () => {
+      const address = `fora-${randomUUID()}@example.com`;
+      await requestLoginLink(address, "//outro.site");
+
+      const sentEmail = await orchestrator.waitForEmailTo(address);
+      expect(orchestrator.extractLoginToken(sentEmail.text!)).not.toBeNull();
+      expect(sentEmail.text).not.toContain("outro.site");
+      expect(sentEmail.text).not.toContain("&next=");
     });
   });
 });

@@ -4,6 +4,7 @@ import AuthLayout from "components/AuthLayout";
 import Button, { ButtonLink } from "components/Button";
 import Notice from "components/Notice";
 import { api } from "utils/api";
+import { safeReturnPath } from "utils/loginRedirect";
 
 // O link do e-mail abre esta tela, que só mostra um botão. O token é gasto no
 // clique, nunca no carregamento: leitores de e-mail que abrem links para
@@ -30,7 +31,13 @@ export default function ConfirmSignIn() {
       return;
     }
 
-    await router.replace(result.data.needs_name ? "/boas-vindas" : "/eventos");
+    // O caminho de volta veio no link do e-mail; vale só se for do site.
+    const next = safeReturnPath(router.query.next);
+    await router.replace(
+      result.data.needs_name
+        ? `/boas-vindas?next=${encodeURIComponent(next)}`
+        : next,
+    );
   }
 
   if (state === "expired" || (router.isReady && !token)) {

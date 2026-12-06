@@ -3,6 +3,7 @@ import postgres from "infra/postgres";
 import email from "infra/email";
 import webserver from "infra/webserver";
 import { UnauthorizedError } from "infra/errors";
+import { safeReturnPath } from "utils/loginRedirect";
 
 const EXPIRATION_IN_MILLISECONDS = 15 * 60 * 1000; // 15 minutos
 const TOKEN_SIZE_IN_BYTES = 32;
@@ -59,15 +60,22 @@ async function consume(token: unknown): Promise<{ email: string }> {
   return results.rows[0];
 }
 
-function buildLink(token: string) {
-  return `${webserver.origin}/entrar/confirmar?token=${token}`;
+// O caminho de volta vai junto no link só se for do próprio site e diferente
+// do padrão; qualquer outra coisa some, e a confirmação cai em /eventos.
+function buildLink(token: string, next?: unknown) {
+  const link = `${webserver.origin}/entrar/confirmar?token=${token}`;
+  const returnPath = safeReturnPath(next);
+
+  return returnPath === "/eventos" || returnPath !== next
+    ? link
+    : `${link}&next=${encodeURIComponent(returnPath)}`;
 }
 
 // Roda depois da resposta (`waitUntil` na rota): a resposta é a mesma para
 // e-mail com e sem conta, e o tempo dela também.
-async function createAndSend(emailAddress: string) {
+async function createAndSend(emailAddress: string, next?: unknown) {
   const { token } = await create(emailAddress);
-  const link = buildLink(token);
+  const link = buildLink(token, next);
 
   await email.send({
     to: emailAddress,

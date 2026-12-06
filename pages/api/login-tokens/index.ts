@@ -34,12 +34,14 @@ async function postHandler(request: ApiRequest, response: NextApiResponse) {
   // A resposta não espera o envio e é igual para quem tem e quem não tem
   // conta: o formulário de login não pode virar consulta de quem usa o Sorteco.
   waitUntil(
-    loginToken.createAndSend(emailAddress).catch((error) => {
-      // A mensagem de erro do SMTP pode repetir o destinatário: só o tipo
-      // e o código vão para o log.
-      const { name, code } = safeErrorForLog(error);
-      console.error("Falha ao enviar o magic link", { name, code });
-    }),
+    loginToken
+      .createAndSend(emailAddress, request.body?.next)
+      .catch((error) => {
+        // A mensagem de erro do SMTP pode repetir o destinatário: só o tipo
+        // e o código vão para o log.
+        const { name, code } = safeErrorForLog(error);
+        console.error("Falha ao enviar o magic link", { name, code });
+      }),
   );
 
   return response.status(202).json({});

@@ -51,7 +51,7 @@ export default function SignIn({ next, googleError }: Props) {
 
     const result = await api("/api/login-tokens", {
       method: "POST",
-      body: { email: email.trim() },
+      body: { email: email.trim(), next },
     });
 
     setSending(false);
