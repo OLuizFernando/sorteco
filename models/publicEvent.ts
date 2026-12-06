@@ -3,6 +3,7 @@ import { ConflictError, NotFoundError } from "infra/errors";
 import type { EventRecord } from "models/event";
 import participant, { type Participant } from "models/participant";
 import { isArchived, isDecember } from "utils/dates";
+import profile from "models/profile";
 
 // O lado do participante. Não há conta nem senha: quem tem o link do evento
 // vê o evento. O `access_token` é o segredo, e trocá-lo ("gerar novo link")
@@ -48,11 +49,7 @@ async function view(token: unknown): Promise<PublicEventView> {
       archived: isArchived(found.exchange_date),
       december: isDecember(found.exchange_date),
     },
-    participants: participants.map((item) => ({
-      ...item,
-      interests: [],
-      custom_interests: [],
-    })),
+    participants: await profile.attachInterests(participants),
   };
 }
 

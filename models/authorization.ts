@@ -2,7 +2,7 @@ import { InternalServerError } from "infra/errors";
 import type { User } from "models/user";
 import type { Event, EventSummary } from "models/event";
 import type { Participant } from "models/participant";
-import type { PublicEventView } from "models/publicEvent";
+import type { PublicEventView, PublicParticipant } from "models/publicEvent";
 
 // Toda permissão do sistema é declarada aqui. Uma feature desconhecida em
 // `can()` ou `filterOutput()` estoura na hora, em vez de liberar acesso por
@@ -154,25 +154,12 @@ function filterOutput(
         archived: eventResource.archived,
         december: eventResource.december,
       },
-      participants: participants.map((item) => ({
-        id: item.id,
-        name: item.name,
-        is_host: item.is_host,
-        shirt_size: item.shirt_size,
-        pants_size: item.pants_size,
-        shoe_size: item.shoe_size,
-        notes: item.notes,
-        interests: item.interests.map((interest) => ({
-          path: interest.path,
-          label: interest.label,
-        })),
-        custom_interests: item.custom_interests.map((custom) => ({
-          parent_slug: custom.parent_slug,
-          parent_label: custom.parent_label,
-          text: custom.text,
-        })),
-      })),
+      participants: participants.map(publicParticipantOutput),
     };
+  }
+
+  if (feature === "update:participant_profile:public") {
+    return publicParticipantOutput(resource as PublicParticipant);
   }
 
   if (feature === "create:reveal:public") {
@@ -199,6 +186,27 @@ function ownerEventOutput(eventResource: Event) {
     archived: eventResource.archived,
     created_at: eventResource.created_at,
     updated_at: eventResource.updated_at,
+  };
+}
+
+function publicParticipantOutput(item: PublicParticipant) {
+  return {
+    id: item.id,
+    name: item.name,
+    is_host: item.is_host,
+    shirt_size: item.shirt_size,
+    pants_size: item.pants_size,
+    shoe_size: item.shoe_size,
+    notes: item.notes,
+    interests: item.interests.map((interest) => ({
+      path: interest.path,
+      label: interest.label,
+    })),
+    custom_interests: item.custom_interests.map((custom) => ({
+      parent_slug: custom.parent_slug,
+      parent_label: custom.parent_label,
+      text: custom.text,
+    })),
   };
 }
 
