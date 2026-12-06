@@ -40,6 +40,27 @@ async function requireUser(context: GetServerSidePropsContext) {
   return { user: found, redirect: null } as const;
 }
 
+// Tela do painel: além do login, a conta precisa ter nome (é o nome do
+// anfitrião na lista de cada evento).
+async function requireHost(context: GetServerSidePropsContext) {
+  const result = await requireUser(context);
+  if (result.redirect) return result;
+
+  if (!result.user.name) {
+    return {
+      user: null,
+      redirect: {
+        redirect: {
+          destination: `/boas-vindas?next=${encodeURIComponent(context.resolvedUrl)}`,
+          permanent: false,
+        },
+      },
+    } as const;
+  }
+
+  return result;
+}
+
 // O que a tela pode receber da conta: nada além do que o `GET /api/user` daria.
 export function pageUser(found: User) {
   return { id: found.id, name: found.name, email: found.email };
@@ -50,6 +71,7 @@ export type PageUser = ReturnType<typeof pageUser>;
 const pageSession = {
   findUser,
   requireUser,
+  requireHost,
 };
 
 export default pageSession;

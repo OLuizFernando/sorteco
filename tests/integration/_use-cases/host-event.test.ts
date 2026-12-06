@@ -1,0 +1,93 @@
+import orchestrator from "tests/orchestrator";
+import webserver from "infra/webserver";
+
+beforeAll(async () => {
+  await orchestrator.waitForAllServices();
+  await orchestrator.clearDatabase();
+  await orchestrator.runPendingMigrations();
+});
+
+async function getPage(path: string, cookie?: string) {
+  const response = await fetch(`${webserver.origin}${path}`, {
+    headers: orchestrator.headersFromUniqueIp(cookie ? { cookie } : {}),
+    redirect: "manual",
+  });
+  return { response, html: response.status === 200 ? await response.text() : "" };
+}
+
+describe("Host manages an event", () => {
+  test("Create, see the host in the list, add people, draw becomes available", async () => {
+    const { cookie } = await orchestrator.createUserWithSession({
+      name: "Helena Prado",
+    });
+
+    const createResponse = await fetch(`${webserver.origin}/api/events`, {
+      method: "POST",
+      headers: orchestrator.headersFromUniqueIp({
+        "Content-Type": "application/json",
+        cookie,
+      }),
+      body: JSON.stringify({
+        name: "Amigo secreto da firma",
+        exchange_date: orchestrator.dateFromToday(15),
+      }),
+    });
+    const createdEvent = await createResponse.json();
+
+    const before = await getPage(`/eventos/${createdEvent.id}`, cookie);
+
+    expect(before.response.status).toBe(200);
+    expect(before.html).toContain("Amigo secreto da firma");
+    expect(before.html).toContain("Helena Prado");
+    expect(before.html).toContain("Você (anfitrião)");
+    expect(before.html).toContain(
+      "Você já está na lista! Agora adicione os outros participantes.",
+    );
+    expect(before.html).toContain("Para sortear, adicione pelo menos 3 participantes.");
+
+    await fetch(`${webserver.origin}/api/events/${createdEvent.id}/participants`, {
+      method: "POST",
+      headers: orchestrator.headersFromUniqueIp({
+        "Content-Type": "application/json",
+        cookie,
+      }),
+      body: JSON.stringify({ names: ["Ana", "Bruno", "Caio"] }),
+    });
+
+    const after = await getPage(`/eventos/${createdEvent.id}`, cookie);
+
+    expect(after.html).toContain("Sortear agora!");
+    expect(after.html).not.toContain("Para sortear, adicione pelo menos 3 participantes.");
+
+    const list = await getPage("/eventos", cookie);
+
+    expect(list.response.status).toBe(200);
+    expect(list.html).toContain("Amigo secreto da firma");
+  });
+
+  test("Someone else's event is a 404 page", async () => {
+    const { user: owner } = await orchestrator.createUserWithSession({ name: "Dona" });
+    const { cookie } = await orchestrator.createUserWithSession({ name: "Curioso" });
+    const createdEvent = await orchestrator.createEvent(owner.id);
+
+    const { response } = await getPage(`/eventos/${createdEvent.id}`, cookie);
+
+    expect(response.status).toBe(404);
+  });
+
+  test("Without a session the panel sends to sign in", async () => {
+    const { response } = await getPage("/eventos");
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("/entrar?next=%2Feventos");
+  });
+
+  test("A host without a name is asked for it first", async () => {
+    const { cookie } = await orchestrator.createUserWithSession({ name: null });
+
+    const { response } = await getPage("/eventos", cookie);
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toContain("/boas-vindas");
+  });
+});
