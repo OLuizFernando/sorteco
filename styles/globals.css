@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* eslint-disable-next-line css/no-invalid-at-rules -- @theme é at-rule do Tailwind v4 */
+@theme {
+  /* Paleta "Coral + Azul-noite" (docs/identidade-visual.md). Toda cor da
+     interface sai daqui; o modo escuro, quando vier, troca só estes valores. */
+  --color-*: initial;
+  --color-coral: #ff6b4a;
+  --color-coral-strong: #e8553a;
+  --color-coral-soft: #ffe1d7;
+  --color-coral-ink: #8a2a15;
+  --color-navy: #1e1b4b;
+  --color-navy-muted: #55527a;
+  --color-cream: #fff4ee;
+  --color-white: #ffffff;
+  --color-line: #f1d9cd;
+  --color-success: #1f7a4d;
+  --color-success-soft: #dcf2e6;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fde3e0;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, -apple-system, sans-serif;
+
+  /* Cantos bem arredondados, mas com hierarquia: cartão > botão > campo. */
+  --radius-card: 24px;
+  --radius-button: 14px;
+  --radius-field: 12px;
+  --radius-pill: 9999px;
+
+  /* Sombras suaves e quentes (azul-noite translúcido), nunca cinza neutro. */
+  --shadow-*: initial;
+  --shadow-soft:
+    0 1px 2px rgb(30 27 75 / 0.06), 0 6px 20px rgb(30 27 75 / 0.06);
+  --shadow-lift:
+    0 2px 4px rgb(30 27 75 / 0.08), 0 14px 32px rgb(30 27 75 / 0.12);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-coral-strong);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-coral-soft);
+    color: var(--color-coral-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
