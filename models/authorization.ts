@@ -1,16 +1,58 @@
 import { InternalServerError } from "infra/errors";
+import type { User } from "models/user";
 
 // Toda permissão do sistema é declarada aqui. Uma feature desconhecida em
 // `can()` ou `filterOutput()` estoura na hora, em vez de liberar acesso por
 // engano por causa de um erro de digitação.
-const availableFeatures = ["read:status"] as const;
+const availableFeatures = [
+  "read:status",
+  "create:login_token",
+  "create:session",
+  "read:event:public",
+  "update:participant_profile:public",
+  "create:reveal:public",
+  "read:user:self",
+  "update:user:self",
+  "delete:session",
+  "create:event",
+  "read:event:self",
+  "update:event:self",
+  "delete:event:self",
+  "manage:participants",
+  "manage:draw",
+] as const;
 
 export type Feature = (typeof availableFeatures)[number];
 
-export const ANONYMOUS_FEATURES: Feature[] = ["read:status"];
+// Quem chega sem sessão: pedir o link de login, entrar e — como participante,
+// que nunca tem conta — usar a página do evento. Quem prova o acesso do
+// participante é o token do link, conferido no model.
+export const ANONYMOUS_FEATURES: Feature[] = [
+  "read:status",
+  "create:login_token",
+  "create:session",
+  "read:event:public",
+  "update:participant_profile:public",
+  "create:reveal:public",
+];
 
-// Quem faz a requisição: o anônimo injetado pelo controller só tem features.
-export type Actor = { features: Feature[] } & Record<string, unknown>;
+// Toda conta é de anfitrião: não há outro papel no MVP.
+export const DEFAULT_USER_FEATURES: Feature[] = [
+  ...ANONYMOUS_FEATURES,
+  "read:user:self",
+  "update:user:self",
+  "delete:session",
+  "create:event",
+  "read:event:self",
+  "update:event:self",
+  "delete:event:self",
+  "manage:participants",
+  "manage:draw",
+];
+
+// Quem faz a requisição pode ser um usuário do banco ou o anônimo injetado pelo
+// controller, que só tem features.
+export type Actor = Pick<User, "features"> & Partial<User>;
 
 function can(actor: Actor, feature: Feature): boolean {
   validateActor(actor);
@@ -50,6 +92,23 @@ function filterOutput(
       },
     };
   }
+
+  // Sem `features` nem `google_sub`: a tela nunca precisa deles.
+  if (feature === "read:user:self" || feature === "update:user:self") {
+    const userResource = resource as User;
+
+    return {
+      id: userResource.id,
+      email: userResource.email,
+      name: userResource.name,
+      created_at: userResource.created_at,
+      updated_at: userResource.updated_at,
+    };
+  }
+
+  throw new InternalServerError({
+    cause: `Nenhuma saída definida para a feature "${feature}".`,
+  });
 }
 
 function validateActor(actor: Actor) {
