@@ -24,7 +24,7 @@
     "lint:prettier:fix": "prettier --write .",
     "lint:eslint:check": "eslint .",
     "lint:types:check": "tsc --noEmit",
-    "test": "npm run services:up && npm run services:wait:postgres && bash -c 'concurrently -n next,jest --hide next -k -s command-jest \"next dev > .next-dev.log 2>&1\" \"jest --runInBand $@\"' --",
+    "test": "npm run services:up && npm run services:wait:postgres && bash -c 'concurrently -n next,jest --hide next -k -s command-jest \"next dev > .next-dev.log 2>&1\" \"jest --runInBand $*\"' --",
     "posttest": "npm run services:stop",
     "test:watch": "jest --watchAll --runInBand --verbose",
     "prepare": "husky",
