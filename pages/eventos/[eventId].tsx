@@ -182,7 +182,7 @@ export default function EventPanel({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const link = `${origin}/p/${current.access_token}`;
+  const link = `${origin}/e/${current.access_token}`;
   const drawn = current.drawn_at !== null;
   const budget = formatBudget(
     current.budget_min_cents,

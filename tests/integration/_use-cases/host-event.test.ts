@@ -12,7 +12,10 @@ async function getPage(path: string, cookie?: string) {
     headers: orchestrator.headersFromUniqueIp(cookie ? { cookie } : {}),
     redirect: "manual",
   });
-  return { response, html: response.status === 200 ? await response.text() : "" };
+  return {
+    response,
+    html: response.status === 200 ? await response.text() : "",
+  };
 }
 
 describe("Host manages an event", () => {
@@ -43,21 +46,28 @@ describe("Host manages an event", () => {
     expect(before.html).toContain(
       "Você já está na lista! Agora adicione os outros participantes.",
     );
-    expect(before.html).toContain("Para sortear, adicione pelo menos 3 participantes.");
+    expect(before.html).toContain(
+      "Para sortear, adicione pelo menos 3 participantes.",
+    );
 
-    await fetch(`${webserver.origin}/api/events/${createdEvent.id}/participants`, {
-      method: "POST",
-      headers: orchestrator.headersFromUniqueIp({
-        "Content-Type": "application/json",
-        cookie,
-      }),
-      body: JSON.stringify({ names: ["Ana", "Bruno", "Caio"] }),
-    });
+    await fetch(
+      `${webserver.origin}/api/events/${createdEvent.id}/participants`,
+      {
+        method: "POST",
+        headers: orchestrator.headersFromUniqueIp({
+          "Content-Type": "application/json",
+          cookie,
+        }),
+        body: JSON.stringify({ names: ["Ana", "Bruno", "Caio"] }),
+      },
+    );
 
     const after = await getPage(`/eventos/${createdEvent.id}`, cookie);
 
     expect(after.html).toContain("Sortear agora!");
-    expect(after.html).not.toContain("Para sortear, adicione pelo menos 3 participantes.");
+    expect(after.html).not.toContain(
+      "Para sortear, adicione pelo menos 3 participantes.",
+    );
 
     const list = await getPage("/eventos", cookie);
 
@@ -66,8 +76,12 @@ describe("Host manages an event", () => {
   });
 
   test("Someone else's event is a 404 page", async () => {
-    const { user: owner } = await orchestrator.createUserWithSession({ name: "Dona" });
-    const { cookie } = await orchestrator.createUserWithSession({ name: "Curioso" });
+    const { user: owner } = await orchestrator.createUserWithSession({
+      name: "Dona",
+    });
+    const { cookie } = await orchestrator.createUserWithSession({
+      name: "Curioso",
+    });
     const createdEvent = await orchestrator.createEvent(owner.id);
 
     const { response } = await getPage(`/eventos/${createdEvent.id}`, cookie);

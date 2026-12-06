@@ -68,7 +68,7 @@ export default function DrawPanel({
               type="button"
               disabled={missing || busy}
               onClick={() => void call("POST")}
-              className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-button bg-coral px-6 font-display text-2xl font-extrabold text-navy shadow-soft transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-button bg-coral px-5 font-display text-xl font-extrabold sm:text-2xl text-navy shadow-soft transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               <Shuffle />
               {busy ? "Sorteando..." : "Sortear agora!"}
