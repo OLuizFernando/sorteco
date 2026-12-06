@@ -1,5 +1,6 @@
 import orchestrator from "tests/orchestrator";
 import webserver from "infra/webserver";
+import postgres from "infra/postgres";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -169,6 +170,37 @@ describe("POST /api/events", () => {
       );
 
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe("Host with a long account name", () => {
+    // Contas antigas (ou nomes vindos do Google) podem passar do limite de
+    // nome de participante; criar o evento não pode travar por isso.
+    test("The host enters the list with the name shortened", async () => {
+      const longName = `Maria ${"de Souza ".repeat(10)}`.trim();
+      const { cookie, user } = await orchestrator.createUserWithSession({
+        name: "Maria",
+      });
+      await postgres.query({
+        text: "UPDATE users SET name = $2 WHERE id = $1;",
+        values: [user.id, longName],
+      });
+
+      const response = await createEvent(
+        { name: "Família", exchange_date: orchestrator.dateFromToday(10) },
+        cookie,
+      );
+
+      expect(response.status).toBe(201);
+      const created = await response.json();
+      const listResponse = await fetch(
+        `${webserver.origin}/api/events/${created.id}/participants`,
+        { headers: orchestrator.headersFromUniqueIp({ cookie }) },
+      );
+      const [host] = await listResponse.json();
+      expect(host.is_host).toBe(true);
+      expect(host.name.length).toBeLessThanOrEqual(60);
+      expect(longName.startsWith(host.name)).toBe(true);
     });
   });
 });

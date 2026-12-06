@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import postgres from "infra/postgres";
 import { NotFoundError, ValidationError } from "infra/errors";
+import { cleanName, PARTICIPANT_NAME_MAX_LENGTH } from "utils/names";
 import { isArchived, isValidDate, todayInSaoPaulo } from "utils/dates";
 import user from "models/user";
 import participant from "models/participant";
@@ -69,7 +70,11 @@ async function create(
     });
   }
 
-  const hostName = host.name;
+  // O nome da conta pode ser mais longo que o de participante (contas
+  // antigas, nome vindo do Google): na lista do evento ele entra encurtado.
+  const hostName = cleanName(host.name)
+    .slice(0, PARTICIPANT_NAME_MAX_LENGTH)
+    .trim();
 
   return await postgres.withTransaction(async (client) => {
     const results = await client.query<EventRecord>({

@@ -57,7 +57,7 @@ export default function Welcome({ next, currentName }: Props) {
           id="nome"
           label="Seu nome"
           autoComplete="name"
-          maxLength={100}
+          maxLength={60}
           required
           value={name}
           onChange={(changeEvent) => setName(changeEvent.target.value)}

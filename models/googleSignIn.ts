@@ -1,3 +1,4 @@
+import { PARTICIPANT_NAME_MAX_LENGTH } from "utils/names";
 import postgres from "infra/postgres";
 import user, { type User } from "models/user";
 import { DEFAULT_USER_FEATURES } from "models/authorization";
@@ -51,7 +52,8 @@ async function createAccount(profile: GoogleProfile): Promise<User> {
         ;`,
       values: [
         user.validateEmail(profile.email),
-        profile.name?.trim().slice(0, 100) || null,
+        profile.name?.trim().slice(0, PARTICIPANT_NAME_MAX_LENGTH).trim() ||
+          null,
         profile.sub,
         DEFAULT_USER_FEATURES,
       ],

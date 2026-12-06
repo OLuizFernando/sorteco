@@ -1,3 +1,4 @@
+import { PARTICIPANT_NAME_MAX_LENGTH } from "utils/names";
 import postgres from "infra/postgres";
 import { NotFoundError, ValidationError } from "infra/errors";
 import { DEFAULT_USER_FEATURES, type Feature } from "models/authorization";
@@ -15,7 +16,8 @@ export type User = {
   updated_at: Date;
 };
 
-const NAME_MAX_LENGTH = 100;
+// O nome da conta é o nome do anfitrião na lista de cada evento.
+const NAME_MAX_LENGTH = PARTICIPANT_NAME_MAX_LENGTH;
 
 // O anfitrião não tem cadastro com senha: a conta nasce no primeiro login, pelo
 // magic link ou pelo Google, já com as permissões de quem organiza eventos.

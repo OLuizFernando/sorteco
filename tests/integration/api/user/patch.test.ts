@@ -71,10 +71,12 @@ describe("PATCH /api/user", () => {
       expect(response.status).toBe(400);
     });
 
-    test("With a name longer than 100 characters", async () => {
+    // O nome da conta vira o nome do anfitrião na lista de cada evento, que
+    // tem o limite dos participantes.
+    test("With a name longer than 60 characters", async () => {
       const { cookie } = await orchestrator.createUserWithSession();
 
-      const response = await patchUser({ name: "a".repeat(101) }, cookie);
+      const response = await patchUser({ name: "a".repeat(61) }, cookie);
 
       expect(response.status).toBe(400);
     });
