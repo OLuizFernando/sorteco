@@ -25,10 +25,12 @@ npx vercel integration add neon
 Ou à mão em https://console.neon.tech:
 
 - **Região:** `aws-sa-east-1` (São Paulo). **Postgres:** 16, igual ao container local.
-- Crie um branch `preview` a partir do de produção, com **auto-delete
-  desligado**: é o banco dos deploys de preview (código ainda não revisado).
-- Para cada branch, anote as duas conexões: a **pooled** (host com `-pooler`),
-  usada pela aplicação, e a **direct**, usada só pelas migrations — os advisory
+- Um só projeto e um só branch, com **dois bancos**: o de produção (ex.:
+  `neondb`) e o `staging`, usado pelos deploys de preview (código ainda não
+  revisado). É o mesmo padrão dos outros projetos: host, role e senha são os
+  mesmos; só o nome do banco muda.
+- Anote as duas conexões do branch: a **pooled** (host com `-pooler`), usada
+  pela aplicação, e a **direct**, usada só pelas migrations — os advisory
   locks do `node-pg-migrate` não sobrevivem ao PgBouncer.
 
 ## 3. E-mail no Resend
@@ -45,13 +47,16 @@ No Google Cloud Console → APIs & Services → Credentials, crie um **OAuth cli
 ID** do tipo _Web application_:
 
 - **Authorized redirect URIs:** `https://<domínio>/api/oauth/google/callback`
-  (e, se quiser testar no preview, a URL do preview com o mesmo caminho).
+  (e, se quiser testar no preview, a URL do preview com o mesmo caminho — mas
+  cada deploy de preview tem uma URL própria, e o Google só aceita URIs
+  cadastradas uma a uma, então o login do Google tende a falhar no preview).
 - Tela de consentimento: escopos `openid`, `email` e `profile` apenas.
 
 ## 5. Variáveis de ambiente
 
-Só nomes; os valores ficam na Vercel (Production e Preview, cada um com o seu
-banco).
+Só nomes; os valores ficam na Vercel. Todas vão em Production **e** Preview com
+o mesmo valor, menos `POSTGRES_DB`, que tem uma entrada por ambiente: o banco de
+produção em Production e `staging` em Preview.
 
 | Variável                     | O quê                                        |
 | ---------------------------- | -------------------------------------------- |
@@ -60,7 +65,7 @@ banco).
 | `POSTGRES_PORT`              | `5432`                                       |
 | `POSTGRES_USER`              | role do Neon                                 |
 | `POSTGRES_PASSWORD`          | senha do role                                |
-| `POSTGRES_DB`                | nome do banco                                |
+| `POSTGRES_DB`                | `neondb` (Production) / `staging` (Preview)  |
 | `EMAIL_SMTP_HOST`            | `smtp.resend.com`                            |
 | `EMAIL_SMTP_PORT`            | `465`                                        |
 | `EMAIL_SMTP_USER`            | `resend`                                     |
@@ -69,33 +74,59 @@ banco).
 | `GOOGLE_OAUTH_CLIENT_ID`     | client ID do Google                          |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | client secret do Google                      |
 
-A origem pública (links dos e-mails e do evento) vem sozinha de
-`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`, que a Vercel define.
+Não defina na Vercel:
+
+- `NODE_ENV`: a Vercel já usa `production`, inclusive nos previews; é o que liga
+  o SSL da conexão com o banco.
+- `VERCEL_URL`, `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`: a Vercel define
+  sozinha, e a origem pública (links dos e-mails e do evento) vem delas.
+- `DATABASE_URL`: só as migrations usam, e elas rodam da sua máquina (seção 6).
+
+Enquanto não houver domínio verificado no Resend, as `EMAIL_*` podem ficar para
+depois: só são lidas na hora de enviar, e sem domínio o Resend só entrega para o
+e-mail da própria conta.
 
 ```bash
 npx vercel env add POSTGRES_HOST production
 # ... uma por variável e por ambiente (production, preview)
 ```
 
-## 6. Migrations em produção
+## 6. Migrations em produção e no preview
 
-Rodam da sua máquina, contra o host **direct**, antes do deploy que precisa
-delas. Ponha as variáveis de produção num `.env.production.local` (git
-ignorado; `npx vercel env pull .env.production.local --environment=production`
-traz tudo) e rode:
+Não rodam no deploy: rodam da sua máquina, contra o host **direct**, antes do
+deploy que precisa delas — e na primeira vez, para criar o schema nos bancos
+vazios. Cada ambiente tem o seu arquivo, git ignorado:
+
+- `.env.production.local` → banco de produção
+- `.env.preview.local` → banco `staging`
+
+`npx vercel env pull .env.production.local --environment=production` (ou
+`--environment=preview`) traz as variáveis da Vercel. Mas o CLI do
+`node-pg-migrate` **só lê `DATABASE_URL`** — as `POSTGRES_*` são da aplicação.
+Acrescente em cada arquivo (as `$VAR` são expandidas):
 
 ```bash
-npm run migrations:up:production:dry   # confere o que vai rodar
+DATABASE_URL=postgres://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST_UNPOOLED:$POSTGRES_PORT/$POSTGRES_DB?sslmode=require
+```
+
+O host tem que ser o **direct** (`POSTGRES_HOST_UNPOOLED`, sem `-pooler`). Depois:
+
+```bash
+npm run migrations:up:preview:dry      # confere o que vai rodar no staging
+npm run migrations:up:preview
+npm run migrations:up:production:dry   # confere o que vai rodar em produção
 npm run migrations:up:production
 ```
 
-As migrations só acrescentam; nenhuma apaga coluna em uso.
+Rode primeiro no preview. As migrations só acrescentam; nenhuma apaga coluna em
+uso.
 
 ## 7. Checklist do deploy
 
 - [ ] PR com CI verde (prettier, eslint, `tsc`, commitlint, testes).
-- [ ] Variáveis da tabela acima em Production **e** Preview.
-- [ ] Migrations aplicadas no banco de produção (e no branch `preview`).
+- [ ] Variáveis da tabela acima em Production **e** Preview (`POSTGRES_DB`
+      diferente em cada um).
+- [ ] Migrations aplicadas no banco de produção e no `staging`.
 - [ ] Redirect do Google aponta para o domínio de produção.
 - [ ] Domínio verificado no Resend; `EMAIL_FROM` usa esse domínio.
 - [ ] Depois do deploy: `GET /api/status` responde 200; entrar pelo e-mail e
