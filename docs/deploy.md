@@ -56,13 +56,13 @@ Ou à mão em https://console.neon.tech:
 
 ## 4. E-mail no Resend
 
-O envio sai do subdomínio **`mail.sorteco.com.br`**, como a Resend recomenda: a
-reputação de envio fica isolada da do domínio principal.
+O envio sai do próprio domínio **`sorteco.com.br`**, com o remetente
+`Sorteco <entrar@sorteco.com.br>`.
 
-1. Em https://resend.com → Domains, adicione `mail.sorteco.com.br` na região
+1. Em https://resend.com → Domains, adicione `sorteco.com.br` na região
    `sa-east-1` (São Paulo).
 2. Crie na Cloudflare os registros que a Resend mostrar (MX e TXT de SPF em
-   `send.mail`, TXT de DKIM em `resend._domainkey.mail`), todos **DNS only**. A
+   `send`, TXT de DKIM em `resend._domainkey`), todos **DNS only**. A
    Resend também oferece configurar sozinha pela Cloudflare (_Auto configure_).
 3. Recomendado: um TXT `_dmarc.sorteco.com.br` com `v=DMARC1; p=none;`, que
    ajuda a não cair no spam.
@@ -102,7 +102,6 @@ produção em Production e `staging` em Preview.
 | `EMAIL_SMTP_PORT`            | `465`                                       |
 | `EMAIL_SMTP_USER`            | `resend`                                    |
 | `EMAIL_SMTP_PASSWORD`        | API key do Resend                           |
-| `EMAIL_FROM`                 | `Sorteco <entrar@mail.sorteco.com.br>`      |
 | `GOOGLE_OAUTH_CLIENT_ID`     | client ID do Google                         |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | client secret do Google                     |
 
@@ -114,9 +113,13 @@ Não defina na Vercel:
   sozinha, e a origem pública (links dos e-mails e do evento) vem delas.
 - `DATABASE_URL`: só as migrations usam, e elas rodam da sua máquina (seção 7).
 
-Enquanto `mail.sorteco.com.br` não estiver verificado no Resend, as `EMAIL_*`
-podem ficar para depois: só são lidas na hora de enviar, e sem domínio
-verificado o Resend só entrega para o e-mail da própria conta.
+Opcional: `EMAIL_FROM`, só para trocar o remetente sem mexer no código. Sem
+ela vale o padrão de `infra/email.ts`, `Sorteco <entrar@sorteco.com.br>`; o
+domínio de quem envia precisa estar verificado no Resend.
+
+Enquanto `sorteco.com.br` não estiver verificado no Resend, as `EMAIL_*` podem
+ficar para depois: só são lidas na hora de enviar, e sem domínio verificado o
+Resend só entrega para o e-mail da própria conta.
 
 ```bash
 npx vercel env add POSTGRES_HOST production
@@ -162,8 +165,7 @@ uso.
 - [ ] `sorteco.com.br` e `www` com _Valid Configuration_ na Vercel; o `www`
       redireciona para a raiz.
 - [ ] Redirect do Google aponta para `https://sorteco.com.br/...`.
-- [ ] `mail.sorteco.com.br` verificado no Resend; `EMAIL_FROM` usa esse
-      domínio.
+- [ ] `sorteco.com.br` verificado no Resend (SPF, DKIM e DMARC).
 - [ ] Depois do deploy: `GET /api/status` responde 200; entrar pelo e-mail e
       pelo Google; criar um evento, abrir o link no celular, sortear e revelar.
 - [ ] Conferir os headers de segurança na resposta de `/`
