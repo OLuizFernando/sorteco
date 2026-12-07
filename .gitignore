@@ -19,3 +19,8 @@ next-env.d.ts
 
 # Scratch das skills do superpowers (ledger, briefs, review packages)
 .superpowers/
+
+# Segredos locais; os dois arquivos abaixo não têm segredo e são versionados
+.env*
+!.env.development
+!.env.example
