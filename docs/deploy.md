@@ -20,9 +20,9 @@ Registrado no registro.br, com os **nameservers apontando para a Cloudflare**: �
 lá que ficam todos os registros DNS (site, e-mail). No registro.br não se mexe
 em mais nada.
 
-1. Na Vercel, em Settings → Domains, adicione `sorteco.com.br` (domínio
-   principal) e `www.sorteco.com.br` com **redirect 308 para
-   `sorteco.com.br`**.
+1. Na Vercel, em Settings → Domains, adicione `www.sorteco.com.br` (domínio
+   principal) e `sorteco.com.br` com **redirect 308 para
+   `www.sorteco.com.br`**.
 2. Na Cloudflare, crie os registros que a Vercel mostrar (um `A` para a raiz e
    um `CNAME` para o `www`; copie os valores da tela, eles podem mudar). Deixe
    esses dois em **DNS only** (nuvem cinza): o proxy da Cloudflare na frente da
@@ -30,10 +30,12 @@ em mais nada.
 3. Espere a Vercel marcar os dois como _Valid Configuration_; o certificado
    HTTPS sai sozinho.
 
-O app não precisa de variável para o domínio: com ele adicionado, a Vercel passa
-a preencher `VERCEL_PROJECT_PRODUCTION_URL` com `sorteco.com.br` (o domínio
-próprio mais curto), e é daí que saem os links dos e-mails e dos eventos. Os
-previews continuam nas URLs `*.vercel.app` de cada deploy.
+A origem de produção é fixa em `infra/webserver.ts`:
+`https://www.sorteco.com.br`. É dela que saem os links dos e-mails e dos
+eventos e a URI de retorno do Google. Não dá para usar
+`VERCEL_PROJECT_PRODUCTION_URL`: ela traz o domínio próprio mais curto
+(`sorteco.com.br`), que aqui só redireciona. Se o domínio principal mudar, mude
+lá também. Os previews continuam nas URLs `*.vercel.app` de cada deploy.
 
 ## 3. Banco no Neon
 
@@ -77,7 +79,8 @@ O único e-mail do sistema é o link de entrada do anfitrião.
 No Google Cloud Console → APIs & Services → Credentials, crie um **OAuth client
 ID** do tipo _Web application_:
 
-- **Authorized redirect URIs:** `https://sorteco.com.br/api/oauth/google/callback`
+- **Authorized JavaScript origins:** em branco (o login roda no servidor).
+- **Authorized redirect URIs:** `https://www.sorteco.com.br/api/oauth/google/callback`
   (e, se quiser testar no preview, a URL do preview com o mesmo caminho — mas
   cada deploy de preview tem uma URL própria, e o Google só aceita URIs
   cadastradas uma a uma, então o login do Google tende a falhar no preview).
@@ -109,8 +112,8 @@ Não defina na Vercel:
 
 - `NODE_ENV`: a Vercel já usa `production`, inclusive nos previews; é o que liga
   o SSL da conexão com o banco.
-- `VERCEL_URL`, `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`: a Vercel define
-  sozinha, e a origem pública (links dos e-mails e do evento) vem delas.
+- `VERCEL_URL`, `VERCEL_ENV`: a Vercel define sozinha; dizem se o deploy é
+  preview e qual a URL dele (a origem de produção é fixa, seção 2).
 - `DATABASE_URL`: só as migrations usam, e elas rodam da sua máquina (seção 7).
 
 Opcional: `EMAIL_FROM`, só para trocar o remetente sem mexer no código. Sem
@@ -162,9 +165,9 @@ uso.
 - [ ] Variáveis da tabela acima em Production **e** Preview (`POSTGRES_DB`
       diferente em cada um).
 - [ ] Migrations aplicadas no banco de produção e no `staging`.
-- [ ] `sorteco.com.br` e `www` com _Valid Configuration_ na Vercel; o `www`
-      redireciona para a raiz.
-- [ ] Redirect do Google aponta para `https://sorteco.com.br/...`.
+- [ ] `www.sorteco.com.br` e `sorteco.com.br` com _Valid Configuration_ na
+      Vercel; a raiz redireciona para o `www`.
+- [ ] Redirect do Google aponta para `https://www.sorteco.com.br/...`.
 - [ ] `sorteco.com.br` verificado no Resend (SPF, DKIM e DMARC).
 - [ ] Depois do deploy: `GET /api/status` responde 200; entrar pelo e-mail e
       pelo Google; criar um evento, abrir o link no celular, sortear e revelar.
