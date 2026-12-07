@@ -9,13 +9,11 @@ function getOrigin(): string {
     return `https://${process.env.VERCEL_URL}`;
   }
 
-  // Domínio de produção ainda a definir (ver docs/deploy.md). Enquanto não
-  // houver um, a URL de produção da Vercel serve.
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
-
-  return "https://sorteco.vercel.app";
+  // Fixa, e não VERCEL_PROJECT_PRODUCTION_URL: essa variável traz o domínio
+  // próprio mais curto (`sorteco.com.br`), mas o principal é o `www` e a raiz
+  // só redireciona para ele (ver docs/deploy.md). É daqui que saem os links dos
+  // e-mails e dos eventos e a URI de retorno do Google.
+  return "https://www.sorteco.com.br";
 }
 
 const webserver = {

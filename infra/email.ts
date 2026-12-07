@@ -14,9 +14,10 @@ const transporter = nodemailer.createTransport({
   secure: process.env.NODE_ENV === "production",
 });
 
-// O domínio de envio é configurado na Resend junto com o deploy (ver
-// docs/deploy.md); até lá, o padrão serve para o Mailcatcher.
-const FROM = process.env.EMAIL_FROM || "Sorteco <nao-responda@sorteco.app>";
+// O padrão já é o remetente de produção, no domínio verificado na Resend
+// (`sorteco.com.br`, ver docs/deploy.md). EMAIL_FROM é opcional: só troca o
+// remetente sem mexer no código.
+const FROM = process.env.EMAIL_FROM || "Sorteco <entrar@sorteco.com.br>";
 
 type MailOptions = {
   to: string;
