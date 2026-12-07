@@ -88,6 +88,20 @@ describe("Páginas legais", () => {
       expect(html).toContain('href="/privacidade"');
     });
 
+    test("O perfil do participante leva à política sem sair dele", async () => {
+      const { createdEvent, participants } =
+        await orchestrator.createEventWithParticipants();
+
+      const { status, html } = await fetchPage(
+        `/e/${createdEvent.access_token}/${participants[0].id}`,
+      );
+
+      // `target="_blank"`: o participante pode estar no meio do perfil.
+      expect(status).toBe(200);
+      expect(html).toContain('href="/privacidade"');
+      expect(html).toContain('target="_blank"');
+    });
+
     test("A página do evento leva à política", async () => {
       const { createdEvent } = await orchestrator.createEventWithParticipants();
 
@@ -97,6 +111,31 @@ describe("Páginas legais", () => {
 
       expect(status).toBe(200);
       expect(html).toContain('href="/privacidade"');
+    });
+  });
+
+  describe("Host", () => {
+    test("O painel leva aos dois documentos", async () => {
+      const { cookie, user } = await orchestrator.createUserWithSession({
+        name: "Anfitriã",
+      });
+      const createdEvent = await orchestrator.createEvent(user.id);
+
+      for (const path of [
+        "/eventos",
+        "/eventos/novo",
+        `/eventos/${createdEvent.id}`,
+      ]) {
+        const response = await fetch(`${webserver.origin}${path}`, {
+          headers: { ...orchestrator.headersFromUniqueIp(), cookie },
+          redirect: "manual",
+        });
+        const html = await response.text();
+
+        expect(response.status).toBe(200);
+        expect(html).toContain('href="/privacidade"');
+        expect(html).toContain('href="/termos"');
+      }
     });
   });
 });

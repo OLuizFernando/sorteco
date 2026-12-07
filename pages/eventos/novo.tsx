@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ArrowLeft } from "@phosphor-icons/react";
 import Page from "components/Page";
+import LegalLinks from "components/LegalLinks";
 import HostHeader from "components/host/HostHeader";
 import EventForm, { type EventFormValues } from "components/host/EventForm";
 import pageSession from "infra/pageSession";
@@ -30,7 +31,7 @@ export default function NewEvent() {
   }
 
   return (
-    <Page title="Novo evento" header={<HostHeader />}>
+    <Page title="Novo evento" header={<HostHeader />} footer={<LegalLinks />}>
       <Link
         href="/eventos"
         className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy-muted hover:text-navy"

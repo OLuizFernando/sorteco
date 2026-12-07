@@ -3,6 +3,7 @@ import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { CalendarBlank, MapPin, Wallet } from "@phosphor-icons/react";
 import Page from "components/Page";
+import LegalLinks from "components/LegalLinks";
 import LinkMissing from "components/participant/LinkMissing";
 import SwitchPerson from "components/participant/SwitchPerson";
 import Reveal from "components/participant/Reveal";
@@ -80,6 +81,7 @@ export default function ParticipantHome(props: Props) {
     <Page
       title={view.event.name}
       header={<SwitchPerson accessToken={accessToken} name={me.name} />}
+      footer={<LegalLinks newTab />}
     >
       <header>
         <h1 className="text-4xl font-extrabold">{view.event.name}</h1>
