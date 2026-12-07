@@ -14,7 +14,28 @@ O framework é detectado como Next.js; não precisa mudar build command nem
 output directory. **Região das funções:** `gru1` (São Paulo), em Settings →
 Functions, a mesma do banco.
 
-## 2. Banco no Neon
+## 2. Domínio: `sorteco.com.br`
+
+Registrado no registro.br, com os **nameservers apontando para a Cloudflare**: é
+lá que ficam todos os registros DNS (site, e-mail). No registro.br não se mexe
+em mais nada.
+
+1. Na Vercel, em Settings → Domains, adicione `sorteco.com.br` (domínio
+   principal) e `www.sorteco.com.br` com **redirect 308 para
+   `sorteco.com.br`**.
+2. Na Cloudflare, crie os registros que a Vercel mostrar (um `A` para a raiz e
+   um `CNAME` para o `www`; copie os valores da tela, eles podem mudar). Deixe
+   esses dois em **DNS only** (nuvem cinza): o proxy da Cloudflare na frente da
+   Vercel atrapalha a emissão do certificado e duplica cache e firewall.
+3. Espere a Vercel marcar os dois como _Valid Configuration_; o certificado
+   HTTPS sai sozinho.
+
+O app não precisa de variável para o domínio: com ele adicionado, a Vercel passa
+a preencher `VERCEL_PROJECT_PRODUCTION_URL` com `sorteco.com.br` (o domínio
+próprio mais curto), e é daí que saem os links dos e-mails e dos eventos. Os
+previews continuam nas URLs `*.vercel.app` de cada deploy.
+
+## 3. Banco no Neon
 
 Pela integração da Vercel (cria o banco e já injeta as variáveis):
 
@@ -33,46 +54,57 @@ Ou à mão em https://console.neon.tech:
   pela aplicação, e a **direct**, usada só pelas migrations — os advisory
   locks do `node-pg-migrate` não sobrevivem ao PgBouncer.
 
-## 3. E-mail no Resend
+## 4. E-mail no Resend
 
-1. Em https://resend.com, adicione e verifique o domínio (registros DNS).
-2. Crie uma API key com permissão só de envio.
-3. SMTP: host `smtp.resend.com`, porta `465`, usuário `resend`, senha = a API key.
+O envio sai do subdomínio **`mail.sorteco.com.br`**, como a Resend recomenda: a
+reputação de envio fica isolada da do domínio principal.
+
+1. Em https://resend.com → Domains, adicione `mail.sorteco.com.br` na região
+   `sa-east-1` (São Paulo).
+2. Crie na Cloudflare os registros que a Resend mostrar (MX e TXT de SPF em
+   `send.mail`, TXT de DKIM em `resend._domainkey.mail`), todos **DNS only**. A
+   Resend também oferece configurar sozinha pela Cloudflare (_Auto configure_).
+3. Recomendado: um TXT `_dmarc.sorteco.com.br` com `v=DMARC1; p=none;`, que
+   ajuda a não cair no spam.
+4. Espere o domínio ficar _Verified_ e crie uma API key com permissão só de
+   envio, restrita a esse domínio.
+5. SMTP: host `smtp.resend.com`, porta `465`, usuário `resend`, senha = a API key.
 
 O único e-mail do sistema é o link de entrada do anfitrião.
 
-## 4. Login com Google
+## 5. Login com Google
 
 No Google Cloud Console → APIs & Services → Credentials, crie um **OAuth client
 ID** do tipo _Web application_:
 
-- **Authorized redirect URIs:** `https://<domínio>/api/oauth/google/callback`
+- **Authorized redirect URIs:** `https://sorteco.com.br/api/oauth/google/callback`
   (e, se quiser testar no preview, a URL do preview com o mesmo caminho — mas
   cada deploy de preview tem uma URL própria, e o Google só aceita URIs
   cadastradas uma a uma, então o login do Google tende a falhar no preview).
-- Tela de consentimento: escopos `openid`, `email` e `profile` apenas.
+- Tela de consentimento: escopos `openid`, `email` e `profile` apenas;
+  `sorteco.com.br` em **Authorized domains** e como página inicial do app.
 
-## 5. Variáveis de ambiente
+## 6. Variáveis de ambiente
 
 Só nomes; os valores ficam na Vercel. Todas vão em Production **e** Preview com
 o mesmo valor, menos `POSTGRES_DB`, que tem uma entrada por ambiente: o banco de
 produção em Production e `staging` em Preview.
 
-| Variável                     | O quê                                        |
-| ---------------------------- | -------------------------------------------- |
-| `POSTGRES_HOST`              | host **pooled** do Neon (aplicação)          |
-| `POSTGRES_HOST_UNPOOLED`     | host **direct** do Neon (migrations)         |
-| `POSTGRES_PORT`              | `5432`                                       |
-| `POSTGRES_USER`              | role do Neon                                 |
-| `POSTGRES_PASSWORD`          | senha do role                                |
-| `POSTGRES_DB`                | `neondb` (Production) / `staging` (Preview)  |
-| `EMAIL_SMTP_HOST`            | `smtp.resend.com`                            |
-| `EMAIL_SMTP_PORT`            | `465`                                        |
-| `EMAIL_SMTP_USER`            | `resend`                                     |
-| `EMAIL_SMTP_PASSWORD`        | API key do Resend                            |
-| `EMAIL_FROM`                 | remetente, ex.: `Sorteco <entrar@<domínio>>` |
-| `GOOGLE_OAUTH_CLIENT_ID`     | client ID do Google                          |
-| `GOOGLE_OAUTH_CLIENT_SECRET` | client secret do Google                      |
+| Variável                     | O quê                                       |
+| ---------------------------- | ------------------------------------------- |
+| `POSTGRES_HOST`              | host **pooled** do Neon (aplicação)         |
+| `POSTGRES_HOST_UNPOOLED`     | host **direct** do Neon (migrations)        |
+| `POSTGRES_PORT`              | `5432`                                      |
+| `POSTGRES_USER`              | role do Neon                                |
+| `POSTGRES_PASSWORD`          | senha do role                               |
+| `POSTGRES_DB`                | `neondb` (Production) / `staging` (Preview) |
+| `EMAIL_SMTP_HOST`            | `smtp.resend.com`                           |
+| `EMAIL_SMTP_PORT`            | `465`                                       |
+| `EMAIL_SMTP_USER`            | `resend`                                    |
+| `EMAIL_SMTP_PASSWORD`        | API key do Resend                           |
+| `EMAIL_FROM`                 | `Sorteco <entrar@mail.sorteco.com.br>`      |
+| `GOOGLE_OAUTH_CLIENT_ID`     | client ID do Google                         |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | client secret do Google                     |
 
 Não defina na Vercel:
 
@@ -80,18 +112,18 @@ Não defina na Vercel:
   o SSL da conexão com o banco.
 - `VERCEL_URL`, `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`: a Vercel define
   sozinha, e a origem pública (links dos e-mails e do evento) vem delas.
-- `DATABASE_URL`: só as migrations usam, e elas rodam da sua máquina (seção 6).
+- `DATABASE_URL`: só as migrations usam, e elas rodam da sua máquina (seção 7).
 
-Enquanto não houver domínio verificado no Resend, as `EMAIL_*` podem ficar para
-depois: só são lidas na hora de enviar, e sem domínio o Resend só entrega para o
-e-mail da própria conta.
+Enquanto `mail.sorteco.com.br` não estiver verificado no Resend, as `EMAIL_*`
+podem ficar para depois: só são lidas na hora de enviar, e sem domínio
+verificado o Resend só entrega para o e-mail da própria conta.
 
 ```bash
 npx vercel env add POSTGRES_HOST production
 # ... uma por variável e por ambiente (production, preview)
 ```
 
-## 6. Migrations em produção e no preview
+## 7. Migrations em produção e no preview
 
 Não rodam no deploy: rodam da sua máquina, contra o host **direct**, antes do
 deploy que precisa delas — e na primeira vez, para criar o schema nos bancos
@@ -121,14 +153,17 @@ npm run migrations:up:production
 Rode primeiro no preview. As migrations só acrescentam; nenhuma apaga coluna em
 uso.
 
-## 7. Checklist do deploy
+## 8. Checklist do deploy
 
 - [ ] PR com CI verde (prettier, eslint, `tsc`, commitlint, testes).
 - [ ] Variáveis da tabela acima em Production **e** Preview (`POSTGRES_DB`
       diferente em cada um).
 - [ ] Migrations aplicadas no banco de produção e no `staging`.
-- [ ] Redirect do Google aponta para o domínio de produção.
-- [ ] Domínio verificado no Resend; `EMAIL_FROM` usa esse domínio.
+- [ ] `sorteco.com.br` e `www` com _Valid Configuration_ na Vercel; o `www`
+      redireciona para a raiz.
+- [ ] Redirect do Google aponta para `https://sorteco.com.br/...`.
+- [ ] `mail.sorteco.com.br` verificado no Resend; `EMAIL_FROM` usa esse
+      domínio.
 - [ ] Depois do deploy: `GET /api/status` responde 200; entrar pelo e-mail e
       pelo Google; criar um evento, abrir o link no celular, sortear e revelar.
 - [ ] Conferir os headers de segurança na resposta de `/`
