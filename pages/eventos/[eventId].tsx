@@ -12,6 +12,7 @@ import {
   Wallet,
 } from "@phosphor-icons/react";
 import Page from "components/Page";
+import LegalLinks from "components/LegalLinks";
 import Button from "components/Button";
 import ConfirmBox from "components/ConfirmBox";
 import HostHeader from "components/host/HostHeader";
@@ -251,7 +252,12 @@ export default function EventPanel({
   }
 
   return (
-    <Page title={current.name} width="wide" header={<HostHeader />}>
+    <Page
+      title={current.name}
+      width="wide"
+      header={<HostHeader />}
+      footer={<LegalLinks />}
+    >
       <Link
         href="/eventos"
         className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy-muted hover:text-navy"

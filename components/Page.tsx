@@ -7,6 +7,9 @@ type PageProps = {
   // `wide` (880px) no painel do anfitrião.
   width?: "narrow" | "wide";
   header?: ReactNode;
+  // Fica no fim do `main`, depois do conteúdo: hoje, o rodapé com os
+  // documentos legais.
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -14,6 +17,7 @@ export default function Page({
   title,
   width = "narrow",
   header,
+  footer,
   children,
 }: PageProps) {
   const fullTitle = title ? `${title} | Sorteco` : "Sorteco";
@@ -31,6 +35,9 @@ export default function Page({
         }`}
       >
         {children}
+        {footer ? (
+          <footer className="mt-16 border-t border-line pt-6">{footer}</footer>
+        ) : null}
       </main>
     </>
   );

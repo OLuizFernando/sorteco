@@ -2,6 +2,7 @@ import type { GetServerSideProps } from "next";
 import Link from "next/link";
 import { CalendarBlank, Plus, UsersThree } from "@phosphor-icons/react";
 import Page from "components/Page";
+import LegalLinks from "components/LegalLinks";
 import { ButtonLink } from "components/Button";
 import HostHeader from "components/host/HostHeader";
 import pageSession from "infra/pageSession";
@@ -72,7 +73,12 @@ export default function Events({ firstName, events }: Props) {
   const past = events.filter((item) => item.archived);
 
   return (
-    <Page title="Meus eventos" width="wide" header={<HostHeader />}>
+    <Page
+      title="Meus eventos"
+      width="wide"
+      header={<HostHeader />}
+      footer={<LegalLinks />}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4 pt-6">
         <div>
           <p className="text-lg text-navy-muted">Oi, {firstName}!</p>
