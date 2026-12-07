@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { GetServerSideProps } from "next";
+import Link from "next/link";
 import { EnvelopeSimple } from "@phosphor-icons/react";
 import AuthLayout from "components/AuthLayout";
 import Button, { buttonClasses } from "components/Button";
@@ -137,6 +138,20 @@ export default function SignIn({ next, googleError }: Props) {
           {sending ? "Enviando..." : "Receber link para entrar"}
         </Button>
       </form>
+
+      {/* Abaixo das duas formas de entrar, onde o olho está quando a decisão
+          é tomada. Sem caixa de seleção: é a entrada de quem já decidiu. */}
+      <p className="mt-6 text-[15px] leading-relaxed text-navy-muted">
+        Ao entrar, você aceita os{" "}
+        <Link href="/termos" className="underline underline-offset-2">
+          Termos de Uso
+        </Link>{" "}
+        e a{" "}
+        <Link href="/privacidade" className="underline underline-offset-2">
+          Política de Privacidade
+        </Link>
+        .
+      </p>
     </AuthLayout>
   );
 }

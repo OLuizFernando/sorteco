@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { CaretRight } from "@phosphor-icons/react";
 import Page from "components/Page";
 import Logo from "components/Logo";
+import LegalLinks from "components/LegalLinks";
 import ConfirmIdentity from "components/participant/ConfirmIdentity";
 import LinkMissing from "components/participant/LinkMissing";
 import { loadPublicEvent } from "components/participant/eventProps";
@@ -171,6 +172,8 @@ export default function ChoosePerson(props: Props) {
           </section>
         </>
       )}
+
+      <LegalLinks newTab className="mt-12 border-t border-line pt-6" />
     </Page>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Gift, LinkSimple, Shuffle } from "@phosphor-icons/react";
 import Logo from "components/Logo";
 import { ButtonLink } from "components/Button";
+import LegalLinks from "components/LegalLinks";
 
 const STEPS = [
   {
@@ -111,6 +112,12 @@ export default function Home() {
           </ol>
         </section>
       </main>
+
+      {/* A verificação de marca do Google exige o link da política de
+          privacidade na home do domínio verificado. */}
+      <footer className="mx-auto max-w-[960px] px-5 pb-10">
+        <LegalLinks className="border-t border-line pt-6" />
+      </footer>
     </>
   );
 }
