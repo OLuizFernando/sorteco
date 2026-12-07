@@ -14,10 +14,10 @@ const transporter = nodemailer.createTransport({
   secure: process.env.NODE_ENV === "production",
 });
 
-// Em produção o remetente vem de EMAIL_FROM, num domínio verificado na Resend
-// (`mail.sorteco.com.br`, ver docs/deploy.md); o padrão serve para o
-// Mailcatcher.
-const FROM = process.env.EMAIL_FROM || "Sorteco <entrar@mail.sorteco.com.br>";
+// O padrão já é o remetente de produção, no domínio verificado na Resend
+// (`sorteco.com.br`, ver docs/deploy.md). EMAIL_FROM é opcional: só troca o
+// remetente sem mexer no código.
+const FROM = process.env.EMAIL_FROM || "Sorteco <entrar@sorteco.com.br>";
 
 type MailOptions = {
   to: string;
