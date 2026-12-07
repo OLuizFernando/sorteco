@@ -74,6 +74,12 @@ O envio sai do próprio domínio **`sorteco.com.br`**, com o remetente
 
 O único e-mail do sistema é o link de entrada do anfitrião.
 
+**Contato (`contato@sorteco.com.br`):** é o canal publicado nas páginas legais
+(`utils/legalEntity.ts`) e o e-mail de suporte do Google. A Resend só envia;
+quem recebe é o **Email Routing da Cloudflare** (Email → Email Routing), que
+encaminha `contato@` para a sua caixa pessoal. Ele cria os próprios MX na raiz,
+que convivem com o MX de `send` da Resend.
+
 ## 5. Login com Google
 
 No Google Cloud Console → APIs & Services → Credentials, crie um **OAuth client
@@ -84,8 +90,23 @@ ID** do tipo _Web application_:
   (e, se quiser testar no preview, a URL do preview com o mesmo caminho — mas
   cada deploy de preview tem uma URL própria, e o Google só aceita URIs
   cadastradas uma a uma, então o login do Google tende a falhar no preview).
-- Tela de consentimento: escopos `openid`, `email` e `profile` apenas;
-  `sorteco.com.br` em **Authorized domains** e como página inicial do app.
+
+Tela de consentimento (Google Auth Platform):
+
+- **Branding:** nome `Sorteco`; e-mail de suporte `contato@sorteco.com.br`; sem
+  logo (logo obriga a verificação manual da marca); página inicial
+  `https://www.sorteco.com.br`, política `https://www.sorteco.com.br/privacidade`,
+  termos `https://www.sorteco.com.br/termos`; domínio autorizado
+  `sorteco.com.br`; contato do desenvolvedor: o seu e-mail.
+- **Público:** _External_, e **publicar o app** (_In production_). Em _Testing_
+  só os usuários de teste cadastrados conseguem entrar.
+- **Acesso a dados:** só `openid`, `.../auth/userinfo.email` e
+  `.../auth/userinfo.profile`, os que `infra/google-oauth.ts` pede. São escopos
+  não sensíveis: o app vai para produção sem revisão do Google.
+- **Verificação da marca:** o domínio precisa estar verificado no Google Search
+  Console (registro TXT na Cloudflare), e a home precisa linkar a política de
+  privacidade (rodapé de `pages/index.tsx`, conferido em
+  `tests/integration/pages/legal.test.ts`).
 
 ## 6. Variáveis de ambiente
 
@@ -168,6 +189,8 @@ uso.
 - [ ] `www.sorteco.com.br` e `sorteco.com.br` com _Valid Configuration_ na
       Vercel; a raiz redireciona para o `www`.
 - [ ] Redirect do Google aponta para `https://www.sorteco.com.br/...`.
+- [ ] Tela de consentimento do Google publicada, com os links de privacidade e
+      termos; `contato@sorteco.com.br` recebendo pelo Email Routing.
 - [ ] `sorteco.com.br` verificado no Resend (SPF, DKIM e DMARC).
 - [ ] Depois do deploy: `GET /api/status` responde 200; entrar pelo e-mail e
       pelo Google; criar um evento, abrir o link no celular, sortear e revelar.
