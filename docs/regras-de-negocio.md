@@ -50,6 +50,7 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 - Um link único e compartilhável por evento. Quem o abre vê a lista de nomes.
 - O link (e as mensagens prontas) **só aparecem no painel depois do sorteio**: antes disso não há o que fazer com ele. A primeira mensagem para a turma já é a do sorteio feito.
 - **Não existe "gerar novo link"**: o link vale enquanto o evento existir (excluir o evento derruba o link).
+- Colado numa conversa, o link mostra uma **prévia com o nome do evento e a data da troca** (e só isso: nenhum participante, nada do sorteio). Ver "Prévia do link" em `docs/identidade-visual.md`.
 
 ## Entrada do participante ("escolha seu nome")
 

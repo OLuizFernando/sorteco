@@ -3,6 +3,8 @@ import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { CaretRight } from "@phosphor-icons/react";
 import Page from "components/Page";
+import SocialMeta from "components/SocialMeta";
+import webserver from "infra/webserver";
 import Logo from "components/Logo";
 import LegalLinks from "components/LegalLinks";
 import ConfirmIdentity from "components/participant/ConfirmIdentity";
@@ -16,12 +18,14 @@ import {
 } from "components/participant/useDeviceCookie";
 import { formatExchangeDate } from "utils/formatDate";
 
-type Props = { view: PublicEventView } | { missing: string };
+type Props = ({ view: PublicEventView } | { missing: string }) & {
+  origin: string;
+};
 
 export const getServerSideProps: GetServerSideProps<Props> = async (
   context,
 ) => ({
-  props: await loadPublicEvent(context),
+  props: { ...(await loadPublicEvent(context)), origin: webserver.origin },
 });
 
 function PersonButton({
@@ -93,6 +97,15 @@ export default function ChoosePerson(props: Props) {
 
   return (
     <Page title={view.event.name}>
+      {/* A prévia do link no grupo: só nome e data do evento, nada de quem
+          participa (ver `components/og/InviteCard.tsx`). */}
+      <SocialMeta
+        title="Psiu... tenho um convite pra você"
+        description={`${view.event.name}: toque no seu nome, conte do que gosta e descubra quem você tirou.`}
+        url={`${props.origin}/e/${accessToken}`}
+        image={`${props.origin}/api/p/${accessToken}/og`}
+        imageAlt={`Convite: ${view.event.name}`}
+      />
       <div className="pt-4">
         <Logo size="sm" />
       </div>

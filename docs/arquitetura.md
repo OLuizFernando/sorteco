@@ -12,6 +12,7 @@ Segue a arquitetura dos projetos irmãos `../letterna.com.br` (referência princ
 - **E-mail:** `nodemailer` via SMTP genérico — **Resend** em produção, **Mailcatcher** local. Único e-mail: magic link.
 - **Estilo:** **Tailwind CSS v4**, tokens de `docs/identidade-visual.md` em `@theme` no `styles/globals.css`.
 - **Fontes:** `next/font/google` (Baloo 2 + Nunito Sans), auto-hospedadas.
+- **Prévia do link (Open Graph):** `ImageResponse` de `next/og`, servido por rotas de API (`/api/og/site`, com cache de CDN; `/api/p/[accessToken]/og`, `no-store` porque a URL leva o segredo do link). O Satori não lê WOFF2, então as fontes da marca também ficam em TTF em `assets/fonts/` (OFL), incluídas na função por `outputFileTracingIncludes`. As tags ficam em `components/SocialMeta.tsx`.
 - **Qualidade:** Prettier, ESLint, `tsc --noEmit`, husky, commitlint (Conventional Commits), commitizen; CI no GitHub Actions em PRs.
 - **Testes:** Jest, **TDD**, testes de integração contra banco real (Docker), sem mocks de banco/e-mail; `describe` por rota e por perfil (`"Anonymous user"`, `"Default user"`).
 

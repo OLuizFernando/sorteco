@@ -20,4 +20,23 @@ describe("GET /", () => {
     expect(html).toContain('href="/entrar"');
     expect(html).toContain("Criar meu amigo secreto");
   });
+
+  test("Shows a link preview with the site image", async () => {
+    const response = await fetch(webserver.origin, {
+      headers: orchestrator.headersFromUniqueIp(),
+    });
+
+    const html = await response.text();
+
+    expect(html).toContain(
+      `<meta property="og:image" content="${webserver.origin}/api/og/site"`,
+    );
+    expect(html).toContain(
+      '<meta property="og:title" content="Sorteco | Amigo secreto com dicas de presente"',
+    );
+    expect(html).toContain('<meta property="og:locale" content="pt_BR"');
+    expect(html).toContain(
+      '<meta name="twitter:card" content="summary_large_image"',
+    );
+  });
 });

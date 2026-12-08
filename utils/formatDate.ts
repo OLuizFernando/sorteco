@@ -10,6 +10,16 @@ export function formatExchangeDate(exchangeDate: string): string {
   }).format(new Date(`${exchangeDate}T12:00:00Z`));
 }
 
+// "20 de dezembro": a data da troca na imagem de prévia do convite, onde o ano
+// só ocupa espaço.
+export function formatDayMonth(exchangeDate: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(`${exchangeDate}T12:00:00Z`));
+}
+
 export function formatShortDate(exchangeDate: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
     timeZone: "UTC",
