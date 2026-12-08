@@ -1,39 +1,67 @@
 import type { PublicParticipant } from "components/participant/types";
+import { callName } from "utils/names";
+
+// "PP, P ou M": vários tamanhos lidos como alternativa.
+function orList(items: string[]) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} ou ${items[items.length - 1]}`;
+}
 
 function sizes(person: PublicParticipant) {
   return [
-    person.shirt_size ? `Camiseta ${person.shirt_size}` : null,
+    person.shirt_sizes.length > 0
+      ? `Camiseta ${orList(person.shirt_sizes)}`
+      : null,
     person.pants_size ? `Calça ${person.pants_size}` : null,
     person.shoe_size ? `Calçado ${person.shoe_size}` : null,
   ].filter(Boolean);
 }
 
-function ProfileCard({
+export function isProfileEmpty(person: PublicParticipant) {
+  return (
+    person.interests.length === 0 &&
+    person.custom_interests.length === 0 &&
+    sizes(person).length === 0 &&
+    !person.notes
+  );
+}
+
+export function ProfileCard({
   person,
   highlight,
+  as: Tag = "li",
+  underReveal = false,
 }: {
   person: PublicParticipant;
   highlight: boolean;
+  as?: "li" | "section";
+  // Logo abaixo do "Você tirou Fulano": o nome já está em letras grandes
+  // ali em cima, então o cartão não repete.
+  underReveal?: boolean;
 }) {
-  const firstName = person.name.split(" ")[0];
+  const firstName = callName(person.name);
   const sizeList = sizes(person);
-  const empty =
-    person.interests.length === 0 &&
-    person.custom_interests.length === 0 &&
-    sizeList.length === 0 &&
-    !person.notes;
+  const empty = isProfileEmpty(person);
 
   return (
-    <li
+    <Tag
       id={highlight ? "quem-voce-tirou" : undefined}
       className={`rounded-card bg-white p-5 shadow-soft ${highlight ? "ring-4 ring-coral" : ""}`}
     >
-      {highlight ? (
-        <p className="mb-1 inline-block rounded-pill bg-coral px-3 py-0.5 text-[14px] font-bold text-navy">
-          Quem você tirou
-        </p>
-      ) : null}
-      <h3 className="font-display text-2xl font-bold">{person.name}</h3>
+      {underReveal ? (
+        <h2 className="font-display text-2xl font-bold">
+          Do que {firstName} gosta
+        </h2>
+      ) : (
+        <>
+          {highlight ? (
+            <p className="mb-2 inline-block rounded-pill bg-coral px-3 py-0.5 text-[14px] font-bold text-navy">
+              Quem você tirou
+            </p>
+          ) : null}
+          <h3 className="font-display text-2xl font-bold">{person.name}</h3>
+        </>
+      )}
 
       {empty ? (
         <p className="mt-2 text-navy-muted">
@@ -78,7 +106,7 @@ function ProfileCard({
           ) : null}
         </>
       )}
-    </li>
+    </Tag>
   );
 }
 

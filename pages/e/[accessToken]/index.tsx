@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { CaretRight } from "@phosphor-icons/react";
@@ -50,12 +50,13 @@ function PersonButton({
   );
 }
 
-// "Quem é você?": a lista de nomes. Quem já entrou neste aparelho volta
-// direto para a própria página; "Trocar de pessoa" chega aqui com ?trocar=1.
+// "Quem é você?": a lista de nomes. Abrir o link sempre começa aqui, mesmo
+// para quem já entrou neste aparelho: é o jeito de o responsável entrar como
+// o filho (ou o avô) sem um botão de "trocar" que convide a espiar. Quem já
+// entrou aparece primeiro e só confirma, sem o checkbox de novo.
 export default function ChoosePerson(props: Props) {
   const router = useRouter();
   const view = "view" in props ? props.view : null;
-  const switching = router.query.trocar === "1";
   const accessToken = router.query.accessToken as string;
   const preselected =
     typeof router.query.pessoa === "string" ? router.query.pessoa : null;
@@ -68,20 +69,6 @@ export default function ChoosePerson(props: Props) {
           .read(cookie, view.event.id)
           .filter((id) => view.participants.some((item) => item.id === id))
       : null;
-  const goStraightIn =
-    !switching &&
-    !preselected &&
-    rememberedIds !== null &&
-    rememberedIds.length > 0;
-  const firstRemembered = rememberedIds?.[0];
-
-  // Quem já entrou neste aparelho volta direto para a última pessoa usada.
-  useEffect(() => {
-    if (goStraightIn && firstRemembered) {
-      void router.replace(`/e/${accessToken}/${firstRemembered}`);
-    }
-  }, [goStraightIn, firstRemembered, router, accessToken]);
-
   if (!view)
     return <LinkMissing message={(props as { missing: string }).missing} />;
 
@@ -127,7 +114,7 @@ export default function ChoosePerson(props: Props) {
       ) : (
         <>
           <h1 className="mt-4 text-4xl font-extrabold">Psiu... quem é você?</h1>
-          <p className="mt-2 text-lg">Toque no seu nome para entrar.</p>
+          <p className="mt-2 text-lg">Escolha seu nome para entrar.</p>
 
           {remembered.length > 0 ? (
             <section className="mt-8" aria-labelledby="ja-entraram">

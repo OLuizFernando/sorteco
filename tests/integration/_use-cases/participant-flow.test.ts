@@ -36,7 +36,9 @@ describe("Participant uses the event link", () => {
       headers: orchestrator.headersFromUniqueIp(),
     });
     expect(personPage.status).toBe(200);
-    expect(await personPage.text()).toContain("Trocar de pessoa");
+    // Não há "Trocar de pessoa": para entrar como outra pessoa, abre-se o
+    // link de novo, que sempre começa no "quem é você?".
+    expect(await personPage.text()).not.toContain("Trocar de pessoa");
 
     // 3. Ana salva o perfil.
     const saveResponse = await fetch(
@@ -80,10 +82,10 @@ describe("Participant uses the event link", () => {
     ]);
   });
 
-  test("An old link shows that it no longer exists", async () => {
+  test("The link of a deleted event shows that it no longer exists", async () => {
     const { createdEvent, user: host } =
       await orchestrator.createEventWithParticipants();
-    await event.rotateAccessToken(createdEvent.id, host.id);
+    await event.remove(createdEvent.id, host.id);
 
     const response = await fetch(
       `${webserver.origin}/e/${createdEvent.access_token}`,
