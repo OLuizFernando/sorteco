@@ -20,12 +20,16 @@ Paleta "Coral + Azul-noite". Todas as cores vivem em tokens (variáveis CSS / te
 | `navy-muted`   | `#55527A` | Texto secundário                                             |
 | `cream`        | `#FFF4EE` | Fundo da aplicação; texto sobre `navy`                       |
 | `white`        | `#FFFFFF` | Cartões                                                      |
+| `line`         | `#F1D9CD` | Divisórias e contornos decorativos                           |
+| `field-line`   | `#9E8A96` | Contorno de campo de formulário (3:1 sobre o branco)         |
 
 Regras:
 
 - **Coral não é usado em texto pequeno** sobre fundo claro (contraste insuficiente). Coral = fundos, chips, ícones e textos grandes.
 - Botões principais: fundo `navy`, texto branco.
 - Contraste mínimo de 4.5:1 para texto (3:1 para texto ≥ 24px).
+- Campo de formulário usa `field-line`, nunca `line`: com a borda clara demais, um campo vazio (como o de data no Chrome do Android) some da tela.
+- Tudo que se clica mostra o cursor de mãozinha.
 
 ## Tipografia
 

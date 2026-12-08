@@ -43,11 +43,11 @@ rate_limits           (igual ao Letterna)
 
 events                id, owner_user_id, name, exchange_date (date → string YYYY-MM-DD),
                       budget_min_cents, budget_max_cents, location, description,
-                      access_token (segredo do link; rotacionável), drawn_at (nulo = não sorteado),
+                      access_token (segredo do link; fixo enquanto o evento existir), drawn_at (nulo = não sorteado),
                       created_at, updated_at
                       -- "arquivado" é calculado: exchange_date < hoje
 
-participants          id, event_id, name, is_host, shirt_size, pants_size, shoe_size, notes,
+participants          id, event_id, name, is_host, shirt_sizes (lista, PP–XGG), pants_size, shoe_size, notes,
                       created_at, updated_at
                       UNIQUE (event_id, nome normalizado — lower + unaccent)
 
