@@ -46,6 +46,14 @@ describe("googleSignIn.signIn", () => {
     expect(createdUser.features).toEqual(DEFAULT_USER_FEATURES);
   });
 
+  test("Nome longo do Google vira só os dois primeiros nomes", async () => {
+    const createdUser = await googleSignIn.signIn(
+      googleProfile({ name: "Luiz Fernando de Matos Carvalho" }),
+    );
+
+    expect(createdUser.name).toBe("Luiz Fernando");
+  });
+
   test("Perfil sem nome cria conta com nome nulo, para perguntar depois", async () => {
     const createdUser = await googleSignIn.signIn(
       googleProfile({ name: null }),

@@ -1,4 +1,4 @@
-import { PARTICIPANT_NAME_MAX_LENGTH } from "utils/names";
+import { PARTICIPANT_NAME_MAX_LENGTH, shortName } from "utils/names";
 import postgres from "infra/postgres";
 import user, { type User } from "models/user";
 import { DEFAULT_USER_FEATURES } from "models/authorization";
@@ -11,7 +11,8 @@ import type { GoogleProfile } from "infra/google-oauth";
 //
 // 1. Já existe conta ligada a esta conta do Google (pelo `sub`).
 // 2. Existe conta com o mesmo e-mail, criada pelo magic link: ela é ligada.
-// 3. Não existe nada: nasce uma conta de anfitrião com o nome do Google.
+// 3. Não existe nada: nasce uma conta de anfitrião com os dois primeiros
+//    nomes do Google.
 async function signIn(profile: GoogleProfile): Promise<User> {
   requireVerifiedEmail(profile);
 
@@ -52,8 +53,11 @@ async function createAccount(profile: GoogleProfile): Promise<User> {
         ;`,
       values: [
         user.validateEmail(profile.email),
-        profile.name?.trim().slice(0, PARTICIPANT_NAME_MAX_LENGTH).trim() ||
-          null,
+        // Só os dois primeiros nomes: é assim que o anfitrião entra na lista
+        // da turma, e a tela de boas-vindas deixa corrigir.
+        shortName(profile.name ?? "")
+          .slice(0, PARTICIPANT_NAME_MAX_LENGTH)
+          .trim() || null,
         profile.sub,
         DEFAULT_USER_FEATURES,
       ],

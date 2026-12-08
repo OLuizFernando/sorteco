@@ -27,3 +27,40 @@ export function parsePastedNames(text: string): string[] {
     .map(cleanName)
     .filter((name) => name.length > 0);
 }
+
+// Partículas que não contam como nome: "Maria da Silva" é "Maria Silva".
+const CONNECTIVES = new Set(["da", "das", "de", "do", "dos", "e"]);
+
+// O nome que vem do Google costuma ser o completo, de documento. Na lista da
+// turma, dois nomes bastam para reconhecer: "Luiz Fernando de Matos Carvalho"
+// vira "Luiz Fernando".
+export function shortName(raw: string): string {
+  const words = cleanName(raw).split(" ");
+  const names = words.filter((word) => !CONNECTIVES.has(word.toLowerCase()));
+  if (names.length === 0) return cleanName(raw);
+  return names.slice(0, 2).join(" ");
+}
+
+// Tratamentos que vêm antes do nome na lista da família: sozinhos não dizem
+// quem é ("Entrar como Vó"), então ficam junto do nome seguinte.
+const TITLES = new Set([
+  "vo",
+  "vovo",
+  "tia",
+  "tio",
+  "dona",
+  "seu",
+  "prima",
+  "primo",
+  "madrinha",
+  "padrinho",
+]);
+
+// Como a tela chama a pessoa em frases curtas ("O perfil de Ana", "Entrar
+// como Ana"): o primeiro nome, ou o tratamento com o nome ("Vó Lurdes").
+export function callName(raw: string): string {
+  const words = cleanName(raw).split(" ");
+  const first = normalizeName(words[0] ?? "");
+  if (TITLES.has(first) && words.length > 1) return words.slice(0, 2).join(" ");
+  return words[0] ?? "";
+}
