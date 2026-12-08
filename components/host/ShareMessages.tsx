@@ -8,7 +8,6 @@ type Message = { id: string; title: string; text: string };
 type Props = {
   eventName: string;
   link: string;
-  drawn: boolean;
   pendingNames: string[];
 };
 
@@ -26,12 +25,12 @@ function MessageCard({ message }: { message: Message }) {
   }
 
   return (
-    <li className="rounded-field bg-cream/70 p-4">
+    <li className="@container rounded-field bg-cream/70 p-4">
       <h3 className="text-lg font-bold">{message.title}</h3>
       <p className="mt-1.5 text-[15px] break-words text-navy-muted">
         {message.text}
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-3 grid gap-2 @sm:grid-cols-2">
         <a
           href={shareMessages.whatsappUrl(message.text)}
           target="_blank"
@@ -56,34 +55,27 @@ function MessageCard({ message }: { message: Message }) {
   );
 }
 
+// Só aparece depois do sorteio: antes dele não há o que avisar, e o link
+// nem é mostrado.
 export default function ShareMessages({
   eventName,
   link,
-  drawn,
   pendingNames,
 }: Props) {
   const messages: Message[] = [
     {
-      id: "convite",
-      title: "Convite",
-      text: shareMessages.invite(eventName, link),
+      id: "sorteio",
+      title: "Avisar que saiu o sorteio",
+      text: shareMessages.drawn(eventName, link),
     },
   ];
 
-  if (drawn) {
+  if (pendingNames.length > 0) {
     messages.push({
-      id: "sorteio",
-      title: "Sorteio feito",
-      text: shareMessages.drawn(link),
+      id: "lembrete",
+      title: "Cobrar quem ainda não viu",
+      text: shareMessages.reminder(pendingNames, link),
     });
-
-    if (pendingNames.length > 0) {
-      messages.push({
-        id: "lembrete",
-        title: "Cobrar quem ainda não viu",
-        text: shareMessages.reminder(pendingNames, link),
-      });
-    }
   }
 
   return (

@@ -32,7 +32,9 @@ export default function Field({
           [hintId, errorId].filter(Boolean).join(" ") || undefined
         }
         className={`mt-1.5 block min-h-12 w-full rounded-field bg-white px-4 text-[17px] ring-1 placeholder:text-navy-muted/70 focus:outline-none focus-visible:ring-2 ${
-          error ? "ring-2 ring-danger" : "ring-line focus-visible:ring-navy"
+          error
+            ? "ring-2 ring-danger"
+            : "ring-field-line focus-visible:ring-navy"
         }`}
         {...rest}
       />

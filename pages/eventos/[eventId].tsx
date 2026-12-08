@@ -84,21 +84,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (
   }
 };
 
-function LinkBox({
-  eventId,
-  link,
-  archived,
-  onRotated,
-}: {
-  eventId: string;
-  link: string;
-  archived: boolean;
-  onRotated: () => Promise<void>;
-}) {
+// O link aparece inteiro, quebrando linha se precisar, e o botão vem
+// embaixo: num campo de uma linha só, o link era cortado logo depois do
+// domínio e parecia ser só "https://www.sorteco.com".
+function LinkBox({ link }: { link: string }) {
   const [copied, setCopied] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function handleCopy() {
     try {
@@ -108,25 +98,6 @@ function LinkBox({
     } catch {
       setCopied(false);
     }
-  }
-
-  async function handleRotate() {
-    setBusy(true);
-    setError(null);
-    const result = await api(`/api/events/${eventId}/access-token`, {
-      method: "POST",
-    });
-    setBusy(false);
-
-    // Se falhou, a caixa continua aberta com o motivo: o link antigo ainda
-    // vale, e o anfitrião precisa saber disso antes de mandar mensagem.
-    if (!result.ok) {
-      setError(`${result.error.message} ${result.error.action}`);
-      return;
-    }
-
-    setConfirming(false);
-    await onRotated();
   }
 
   return (
@@ -140,55 +111,16 @@ function LinkBox({
       <p className="mt-1 text-navy-muted">
         Quem abrir escolhe o próprio nome na lista. Não precisa de conta.
       </p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <label htmlFor="link-evento" className="sr-only">
-          Link do evento
-        </label>
-        <input
-          id="link-evento"
-          readOnly
-          value={link}
-          onFocus={(focusEvent) => focusEvent.target.select()}
-          className="min-h-12 flex-1 rounded-field bg-cream/70 px-4 text-[15px] ring-1 ring-line"
-        />
-        <Button variant="secondary" onClick={handleCopy}>
-          {copied ? <Check /> : <Copy />}
-          <span aria-live="polite">{copied ? "Copiado!" : "Copiar link"}</span>
-        </Button>
-      </div>
-      {!archived ? (
-        <div className="mt-4">
-          {confirming ? (
-            <ConfirmBox
-              confirmLabel="Gerar novo link"
-              busy={busy}
-              onConfirm={() => void handleRotate()}
-              onCancel={() => {
-                setConfirming(false);
-                setError(null);
-              }}
-            >
-              <p className="font-semibold">
-                O link atual vai parar de funcionar. Use isso se o link caiu em
-                mãos erradas, e mande o novo para a turma.
-              </p>
-              {error ? (
-                <p role="alert" className="mt-2 font-semibold text-danger">
-                  {error}
-                </p>
-              ) : null}
-            </ConfirmBox>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="min-h-11 font-semibold text-navy-muted underline underline-offset-4 hover:text-navy"
-            >
-              Gerar novo link
-            </button>
-          )}
-        </div>
-      ) : null}
+      <p
+        aria-label="Link do evento"
+        className="mt-4 rounded-field bg-cream px-4 py-3 text-[15px] font-semibold break-all text-navy select-all"
+      >
+        {link}
+      </p>
+      <Button variant="secondary" block className="mt-2" onClick={handleCopy}>
+        {copied ? <Check /> : <Copy />}
+        <span aria-live="polite">{copied ? "Copiado!" : "Copiar link"}</span>
+      </Button>
     </section>
   );
 }
@@ -284,12 +216,16 @@ export default function EventPanel({
         </div>
       ) : (
         <div className="mt-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-3">
             <h1 className="text-4xl font-extrabold sm:text-5xl">
               {current.name}
             </h1>
             {!current.archived ? (
-              <Button variant="ghost" onClick={() => setEditing(true)}>
+              <Button
+                variant="ghost"
+                className="-ml-5 sm:ml-0 sm:shrink-0"
+                onClick={() => setEditing(true)}
+              >
                 <PencilSimple />
                 Editar
               </Button>
@@ -321,8 +257,12 @@ export default function EventPanel({
         </div>
       )}
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-        <div className="space-y-5">
+      {/* Antes do sorteio, só o que leva até ele: a lista e o botão. Depois,
+          o acompanhamento ganha a largura toda e o link e as mensagens
+          aparecem. `min-w-0` nas colunas: sem ele, a coluna estica até o
+          tamanho do conteúdo e a página vaza para o lado no celular. */}
+      {drawn ? (
+        <div className="mt-8 space-y-5">
           <DrawPanel
             eventId={current.id}
             participantsCount={participants.length}
@@ -331,33 +271,62 @@ export default function EventPanel({
             status={status}
             onChange={reload}
           />
-          <ParticipantList
-            eventId={current.id}
-            participants={participants}
-            drawn={drawn}
-            archived={current.archived}
-            onChange={reload}
-          />
+          <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+            <div className="min-w-0 space-y-5">
+              <LinkBox link={link} />
+              {!current.archived ? (
+                <ShareMessages
+                  eventName={current.name}
+                  link={link}
+                  pendingNames={status
+                    .filter(
+                      (item) =>
+                        !item.revealed &&
+                        // A cobrança é o anfitrião que manda: o nome dele
+                        // não entra nela.
+                        !participants.some(
+                          (person) =>
+                            person.id === item.participant_id && person.is_host,
+                        ),
+                    )
+                    .map((item) => item.name)}
+                />
+              ) : null}
+            </div>
+            <div className="min-w-0">
+              <ParticipantList
+                eventId={current.id}
+                participants={participants}
+                drawn={drawn}
+                archived={current.archived}
+                onChange={reload}
+              />
+            </div>
+          </div>
         </div>
-        <div className="space-y-5">
-          <LinkBox
-            eventId={current.id}
-            link={link}
-            archived={current.archived}
-            onRotated={reload}
-          />
-          {!current.archived ? (
-            <ShareMessages
-              eventName={current.name}
-              link={link}
+      ) : (
+        <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
+          <div className="min-w-0">
+            <ParticipantList
+              eventId={current.id}
+              participants={participants}
               drawn={drawn}
-              pendingNames={status
-                .filter((item) => !item.revealed)
-                .map((item) => item.name)}
+              archived={current.archived}
+              onChange={reload}
             />
-          ) : null}
+          </div>
+          <div className="min-w-0 lg:sticky lg:top-6">
+            <DrawPanel
+              eventId={current.id}
+              participantsCount={participants.length}
+              drawn={drawn}
+              archived={current.archived}
+              status={status}
+              onChange={reload}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mt-12 border-t border-line pt-6">
         {confirmingDelete ? (
