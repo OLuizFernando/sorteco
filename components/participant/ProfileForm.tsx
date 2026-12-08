@@ -287,11 +287,6 @@ export default function ProfileForm({
 
   return (
     <div className="pb-20">
-      <p className="mb-5 flex items-center gap-2 text-[15px] text-navy-muted">
-        <CheckCircle size={18} className="shrink-0 text-success" />
-        Tudo o que você marca aqui fica salvo na hora.
-      </p>
-
       <section aria-labelledby="interesses">
         <h3 id="interesses" className="text-2xl font-bold">
           Do que você gosta

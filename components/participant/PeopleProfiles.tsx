@@ -65,8 +65,8 @@ export function ProfileCard({
 
       {empty ? (
         <p className="mt-2 text-navy-muted">
-          {firstName} ainda não contou do que gosta. Hora de usar a
-          criatividade!
+          {firstName} ainda não contou nada. Volte daqui a pouco para ver as
+          novidades deste perfil.
         </p>
       ) : (
         <>
