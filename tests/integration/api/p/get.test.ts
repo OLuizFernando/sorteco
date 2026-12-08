@@ -43,7 +43,7 @@ describe("GET /api/p/[accessToken]", () => {
         id: item.id,
         name: item.name,
         is_host: item.is_host,
-        shirt_size: null,
+        shirt_sizes: [],
         pants_size: null,
         shoe_size: null,
         notes: null,
@@ -86,19 +86,17 @@ describe("GET /api/p/[accessToken]", () => {
     expect(host).toBeDefined();
   });
 
-  test("The old link stops working after a new one is generated", async () => {
+  test("The link stops working once the event is deleted", async () => {
     const { createdEvent, user: host } =
       await orchestrator.createEventWithParticipants();
-    const newToken = await event.rotateAccessToken(createdEvent.id, host.id);
+    await event.remove(createdEvent.id, host.id);
 
-    const oldResponse = await openLink(createdEvent.access_token);
+    const response = await openLink(createdEvent.access_token);
 
-    expect(oldResponse.status).toBe(404);
-    expect((await oldResponse.json()).message).toBe(
-      "Este link não existe mais. Peça o link novo para quem organizou.",
+    expect(response.status).toBe(404);
+    expect((await response.json()).message).toBe(
+      "Este link não existe mais. Confira o link com quem organizou.",
     );
-
-    expect((await openLink(newToken)).status).toBe(200);
   });
 
   test("An unknown link", async () => {

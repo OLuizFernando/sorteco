@@ -209,7 +209,7 @@ function publicParticipantOutput(item: PublicParticipant) {
     id: item.id,
     name: item.name,
     is_host: item.is_host,
-    shirt_size: item.shirt_size,
+    shirt_sizes: item.shirt_sizes,
     pants_size: item.pants_size,
     shoe_size: item.shoe_size,
     notes: item.notes,
