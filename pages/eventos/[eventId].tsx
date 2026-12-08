@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import {
   ArrowLeft,
+  ArrowSquareOut,
   CalendarBlank,
   Copy,
   Check,
@@ -13,7 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import Page from "components/Page";
 import LegalLinks from "components/LegalLinks";
-import Button from "components/Button";
+import Button, { ButtonLink } from "components/Button";
 import ConfirmBox from "components/ConfirmBox";
 import HostHeader from "components/host/HostHeader";
 import EventForm, { type EventFormValues } from "components/host/EventForm";
@@ -125,6 +126,38 @@ function LinkBox({ link }: { link: string }) {
   );
 }
 
+// O anfitrião também tirou alguém. Em vez de revelar aqui (o painel é a tela
+// que ele mostra para os outros), o botão leva ao mesmo link da turma, com o
+// nome dele já escolhido: ele entra pela mesma porta que todo mundo.
+function MyDrawCard({ href, revealed }: { href: string; revealed: boolean }) {
+  return (
+    <section
+      aria-labelledby="meu-sorteio"
+      className="rounded-card bg-white p-5 shadow-soft sm:p-6"
+    >
+      <h2 id="meu-sorteio" className="text-2xl font-bold">
+        Você também está no sorteio
+      </h2>
+      <p className="mt-1 text-navy-muted">
+        {revealed
+          ? "Confira o perfil de quem você tirou e conte do que você gosta."
+          : "Psiu... descubra quem você tirou. Seu nome já vem escolhido."}
+      </p>
+      <ButtonLink
+        href={href}
+        target="_blank"
+        rel="noopener"
+        block
+        className="mt-4"
+      >
+        {revealed ? "Abrir meu perfil" : "Ver quem eu tirei"}
+        <ArrowSquareOut aria-hidden="true" />
+        <span className="sr-only">(abre em outra aba)</span>
+      </ButtonLink>
+    </section>
+  );
+}
+
 export default function EventPanel({
   origin,
   initialEvent,
@@ -141,6 +174,10 @@ export default function EventPanel({
 
   const link = `${origin}/e/${current.access_token}`;
   const drawn = current.drawn_at !== null;
+  const hostId = participants.find((person) => person.is_host)?.id;
+  const hostRevealed = status.some(
+    (item) => item.participant_id === hostId && item.revealed,
+  );
   const budget = formatBudget(
     current.budget_min_cents,
     current.budget_max_cents,
@@ -273,6 +310,12 @@ export default function EventPanel({
           />
           <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
             <div className="min-w-0 space-y-5">
+              {hostId ? (
+                <MyDrawCard
+                  href={`/e/${current.access_token}?pessoa=${hostId}`}
+                  revealed={hostRevealed}
+                />
+              ) : null}
               <LinkBox link={link} />
               {!current.archived ? (
                 <ShareMessages
