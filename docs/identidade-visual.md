@@ -6,6 +6,8 @@ Prévias de referência (canvas): https://claude.ai/artifact/GcmzFEbdxBG9CLufnan
 
 **Divertido e brincalhão, com um toque de mistério.** Nada de temática natalina: a marca funciona o ano todo.
 
+**Slogan:** "Amigo secreto com dicas de presente." Fala do que só o Sorteco tem, o perfil de interesses (o antigo "sem papelzinho" servia para qualquer sorteador).
+
 ## Cores
 
 Paleta "Coral + Azul-noite". Todas as cores vivem em tokens (variáveis CSS / tema do Tailwind) desde o início.
@@ -66,6 +68,13 @@ Exemplos:
 | Botão de sortear        | "Sortear agora!"                                             |
 | Sorteio feito           | "Psiu... já sabe quem você tirou?"                           |
 | Sorteado sem interesses | "A Ana ainda não contou do que gosta. Hora de ser criativo!" |
+
+## Prévia do link (Open Graph)
+
+Canvas com as opções: https://claude.ai/artifact/7UkFHHVzqwkARoKW7qHuAh (escolhidas: "Site B" e "Convite F"). Ambas 1200×630, desenhadas em `components/og/`.
+
+- **Site (`sorteco.com.br`):** fundo `navy`, logo, slogan e "Cada um conta do que gosta.", com uma pilha inclinada de chips de interesse.
+- **Convite (`/e/...`):** fundo `navy`, "Psiu... tenho um convite pra você." e um bilhete `cream` inclinado com o nome do evento, a data da troca ("Troca em 20 de dezembro") e o logo no rodapé, depois de um picote tracejado. A letra do nome diminui conforme o tamanho; o rótulo "Amigo secreto" some quando o nome já começa assim. Nunca mostra participantes nem nada do sorteio.
 
 ## Modo escuro
 
