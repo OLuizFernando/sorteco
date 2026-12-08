@@ -130,7 +130,7 @@ describe("POST /api/p/[accessToken]/participants/[participantId]/reveal", () => 
     expect(response.status).toBe(404);
   });
 
-  test("An old link after rotation is 404", async () => {
+  test("The link of a deleted event is 404", async () => {
     const {
       createdEvent,
       participants,
@@ -138,7 +138,7 @@ describe("POST /api/p/[accessToken]/participants/[participantId]/reveal", () => 
     } = await orchestrator.createEventWithParticipants();
     await orchestrator.runDraw(createdEvent.id, host.id);
     const { default: event } = await import("models/event");
-    await event.rotateAccessToken(createdEvent.id, host.id);
+    await event.remove(createdEvent.id, host.id);
 
     const response = await reveal(
       createdEvent.access_token,

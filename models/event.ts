@@ -221,32 +221,6 @@ async function remove(eventId: unknown, userId: string): Promise<void> {
   });
 }
 
-// "Gerar novo link": o link antigo para de funcionar na hora.
-async function rotateAccessToken(
-  eventId: unknown,
-  userId: string,
-): Promise<string> {
-  const current = await findOwnedOrThrow(eventId, userId);
-  assertNotArchived(current.exchange_date);
-
-  const results = await postgres.query<{ access_token: string }>({
-    text: `
-      UPDATE
-        events
-      SET
-        access_token = $2,
-        updated_at = timezone('utc', now())
-      WHERE
-        id = $1
-      RETURNING
-        access_token
-      ;`,
-    values: [current.id, generateAccessToken()],
-  });
-
-  return results.rows[0].access_token;
-}
-
 // Whitelist: o que não está aqui (drawn_at, access_token, dono) nunca chega ao
 // UPDATE, venha o que vier no corpo.
 function pickEditable(raw: Record<string, unknown>) {
@@ -387,7 +361,6 @@ const event = {
   assertNotArchived,
   update,
   remove,
-  rotateAccessToken,
 };
 
 export default event;

@@ -74,18 +74,6 @@ describe("Archived event is read-only for the host", () => {
     );
   });
 
-  test("Generating a new link is refused", async () => {
-    const { cookie, createdEvent } = await archivedEvent({ drawn: false });
-
-    const response = await call(
-      "POST",
-      `/api/events/${createdEvent.id}/access-token`,
-      cookie,
-    );
-
-    expect(response.status).toBe(400);
-  });
-
   test("Deleting the event is still allowed", async () => {
     const { cookie, createdEvent } = await archivedEvent({ drawn: false });
 
