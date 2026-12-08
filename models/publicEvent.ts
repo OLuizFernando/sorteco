@@ -113,7 +113,7 @@ async function reveal(
 
 function linkNotFound() {
   return new NotFoundError({
-    message: "Este link não existe mais. Peça o link novo para quem organizou.",
+    message: "Este link não existe mais. Confira o link com quem organizou.",
     action: "Confira se o link está completo ou peça um novo.",
   });
 }

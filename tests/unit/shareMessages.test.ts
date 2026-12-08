@@ -3,15 +3,11 @@ import shareMessages from "utils/shareMessages";
 const link = "https://sorteco.app/p/abc";
 
 describe("utils/shareMessages", () => {
-  test("Invite", () => {
-    expect(shareMessages.invite("da Firma", link)).toBe(
-      `Psiu! O amigo secreto da Firma já tem lista. Entre, escolha seu nome e marque do que você gosta: ${link}`,
-    );
-  });
-
+  // O link só chega à turma depois do sorteio: esta é a primeira mensagem, e
+  // já pede o perfil de interesses.
   test("Draw done", () => {
-    expect(shareMessages.drawn(link)).toBe(
-      `Saiu o sorteio! Entre, escolha seu nome e descubra quem você tirou: ${link}`,
+    expect(shareMessages.drawn("Amigo secreto da Firma", link)).toBe(
+      `Psiu! Saiu o sorteio do amigo secreto da Firma. Entre, escolha seu nome, descubra quem você tirou e conte do que você gosta: ${link}`,
     );
   });
 
@@ -36,9 +32,9 @@ describe("utils/shareMessages", () => {
     );
   });
 
-  // A frase fixa é "O amigo secreto ___ já tem lista": o nome do evento
+  // A frase fixa é "Saiu o sorteio do amigo secreto ___": o nome do evento
   // precisa encaixar sem repetir "amigo secreto" e sem erro de concordância.
-  describe("Event name inside the invite", () => {
+  describe("Event name inside the message", () => {
     test.each([
       ["Amigo secreto da Família 2026", "da Família 2026"],
       ["amigo secreto do trabalho", "do trabalho"],
@@ -47,7 +43,7 @@ describe("utils/shareMessages", () => {
       ["Amigo secreto", '"Amigo secreto"'],
       ["Dos primos", "dos primos"],
     ])("%p → %p", (eventName, expected) => {
-      expect(shareMessages.inviteEventName(eventName)).toBe(expected);
+      expect(shareMessages.eventNameInSentence(eventName)).toBe(expected);
     });
   });
 });

@@ -14,7 +14,7 @@ const SIZE_MAX_LENGTH = 5;
 const MAX_INTERESTS = 1000;
 
 type ProfileInput = {
-  shirt_size: string | null;
+  shirt_sizes: string[];
   pants_size: string | null;
   shoe_size: string | null;
   notes: string | null;
@@ -54,7 +54,7 @@ async function replace(
         UPDATE
           participants
         SET
-          shirt_size = $2,
+          shirt_sizes = $2,
           pants_size = $3,
           shoe_size = $4,
           notes = $5,
@@ -64,7 +64,7 @@ async function replace(
         ;`,
       values: [
         owner.id,
-        input.shirt_size,
+        input.shirt_sizes,
         input.pants_size,
         input.shoe_size,
         input.notes,
@@ -277,27 +277,14 @@ function validateInput(
     customInterests.push({ parent_slug: parentSlug, text });
   }
 
-  const shirtSize = optionalText(
-    body.shirt_size,
-    SIZE_MAX_LENGTH,
-    "Tamanho de camiseta inválido.",
-  );
-
-  if (
-    shirtSize !== null &&
-    !(SHIRT_SIZES as readonly string[]).includes(shirtSize)
-  ) {
-    throw invalid("Escolha um tamanho de camiseta da lista.");
-  }
-
   return {
-    shirt_size: shirtSize,
-    pants_size: optionalText(
+    shirt_sizes: validateShirtSizes(body.shirt_sizes),
+    pants_size: optionalSize(
       body.pants_size,
       SIZE_MAX_LENGTH,
       "O tamanho da calça pode ter até 5 caracteres.",
     ),
-    shoe_size: optionalText(
+    shoe_size: optionalSize(
       body.shoe_size,
       SIZE_MAX_LENGTH,
       "O número do calçado pode ter até 5 caracteres.",
@@ -310,6 +297,32 @@ function validateInput(
     interests,
     custom_interests: customInterests,
   };
+}
+
+// Mais de um tamanho vale ("M ou G, depende da peça"). Volta na ordem da
+// tabela, sem repetir, para o perfil ler sempre do menor para o maior.
+function validateShirtSizes(value: unknown): string[] {
+  if (value === null || value === undefined) return [];
+  if (!Array.isArray(value)) {
+    throw invalid("Envie os tamanhos de camiseta como uma lista.");
+  }
+
+  const chosen = new Set<string>();
+  for (const size of value) {
+    if (!(SHIRT_SIZES as readonly unknown[]).includes(size)) {
+      throw invalid("Escolha tamanhos de camiseta da lista.");
+    }
+    chosen.add(size as string);
+  }
+
+  return SHIRT_SIZES.filter((size) => chosen.has(size));
+}
+
+// Calça e calçado aceitam numeração dupla, como a de chinelo ("39/40"): os
+// espaços em volta da barra saem antes de contar o tamanho.
+function optionalSize(value: unknown, maxLength: number, message: string) {
+  if (typeof value !== "string") return optionalText(value, maxLength, message);
+  return optionalText(value.replace(/\s*\/\s*/g, "/"), maxLength, message);
 }
 
 function optionalText(value: unknown, maxLength: number, message: string) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Gift } from "@phosphor-icons/react";
 import { api } from "utils/api";
+import { callName } from "utils/names";
 
 type Receiver = { id: string; name: string };
 
@@ -91,7 +92,7 @@ export default function Reveal({
           {receiver.name}
         </p>
         <p className="relative mt-4 font-semibold">
-          Guarde segredo! O perfil de {receiver.name.split(" ")[0]} está logo
+          Guarde segredo! O perfil de {callName(receiver.name)} está logo
           abaixo.
         </p>
       </section>

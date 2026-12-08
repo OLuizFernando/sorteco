@@ -14,7 +14,7 @@ export type Participant = {
   name: string;
   name_key: string;
   is_host: boolean;
-  shirt_size: string | null;
+  shirt_sizes: string[];
   pants_size: string | null;
   shoe_size: string | null;
   notes: string | null;

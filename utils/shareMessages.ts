@@ -1,16 +1,12 @@
 // As mensagens prontas que o anfitrião manda pelo WhatsApp ou copia. O único
 // e-mail do Sorteco é o do login: falar com os participantes é com ele.
 
-function invite(eventName: string, link: string) {
-  return `Psiu! O amigo secreto ${inviteEventName(eventName)} já tem lista. Entre, escolha seu nome e marque do que você gosta: ${link}`;
-}
-
-// Como o nome do evento entra em "O amigo secreto ___ já tem lista".
+// Como o nome do evento entra em "Saiu o sorteio do amigo secreto ___".
 // "Amigo secreto da firma" vira "da firma" (sem repetir); um nome que já
 // começa com da/do/de/das/dos entra direto, com a preposição minúscula; o
 // resto vai entre aspas, porque "da" ou "do" depende de um gênero que não dá
 // para adivinhar ("Família 2026", "Natal").
-function inviteEventName(eventName: string) {
+function eventNameInSentence(eventName: string) {
   const name = eventName.trim();
   const withoutPrefix = name.replace(/^amigo\s+secreto\s+/i, "").trim() || name;
   const preposition = withoutPrefix.match(/^(da|do|de|das|dos)\s+/i);
@@ -22,8 +18,10 @@ function inviteEventName(eventName: string) {
   return `"${withoutPrefix}"`;
 }
 
-function drawn(link: string) {
-  return `Saiu o sorteio! Entre, escolha seu nome e descubra quem você tirou: ${link}`;
+// O link só vai para a turma depois do sorteio, então esta é a mensagem que
+// apresenta o evento: já pede para cada um contar do que gosta.
+function drawn(eventName: string, link: string) {
+  return `Psiu! Saiu o sorteio do amigo secreto ${eventNameInSentence(eventName)}. Entre, escolha seu nome, descubra quem você tirou e conte do que você gosta: ${link}`;
 }
 
 function joinNames(names: string[]) {
@@ -46,8 +44,7 @@ function whatsappUrl(text: string) {
 }
 
 const shareMessages = {
-  inviteEventName,
-  invite,
+  eventNameInSentence,
   drawn,
   reminder,
   whatsappUrl,

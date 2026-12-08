@@ -135,7 +135,7 @@ function CustomAdder({
               }
             }}
             placeholder="Escreva aqui"
-            className="min-h-11 flex-1 rounded-pill bg-white px-4 ring-1 ring-line focus:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+            className="min-h-11 flex-1 rounded-pill bg-white px-4 ring-1 ring-field-line focus:outline-none focus-visible:ring-2 focus-visible:ring-navy"
           />
           <button
             type="button"
@@ -319,7 +319,7 @@ export default function InterestPicker(props: Props) {
           value={query}
           onChange={(changeEvent) => setQuery(changeEvent.target.value)}
           placeholder="Ex.: café, Grêmio, crochê"
-          className="block min-h-12 w-full rounded-pill bg-white pr-4 pl-11 text-[17px] shadow-soft ring-1 ring-line focus:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+          className="block min-h-12 w-full rounded-pill bg-white pr-4 pl-11 text-[17px] shadow-soft ring-1 ring-field-line focus:outline-none focus-visible:ring-2 focus-visible:ring-navy"
         />
       </div>
 

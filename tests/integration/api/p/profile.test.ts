@@ -35,9 +35,9 @@ async function publicParticipant(accessToken: string, participantId: string) {
 }
 
 const validProfile = {
-  shirt_size: "M",
+  shirt_sizes: ["G", "M", "G"],
   pants_size: "42",
-  shoe_size: "40",
+  shoe_size: "39 / 40",
   notes: "Torço pro Grêmio",
   interests: ["esportes.corrida.tenis-de-corrida", "esportes"],
   custom_interests: [
@@ -64,9 +64,11 @@ describe("PUT /api/p/[accessToken]/participants/[participantId]/profile", () => 
       id: ana.id,
       name: ana.name,
       is_host: false,
-      shirt_size: "M",
+      // Na ordem da tabela de tamanhos, sem repetir.
+      shirt_sizes: ["M", "G"],
       pants_size: "42",
-      shoe_size: "40",
+      // Numeração dupla, como a de chinelo, sem os espaços em volta da barra.
+      shoe_size: "39/40",
       notes: "Torço pro Grêmio",
       interests: [
         { path: "esportes", label: "Esportes e movimento" },
@@ -111,7 +113,7 @@ describe("PUT /api/p/[accessToken]/participants/[participantId]/profile", () => 
       "leitura",
     ]);
     expect(body.custom_interests).toEqual([]);
-    expect(body.shirt_size).toBeNull();
+    expect(body.shirt_sizes).toEqual([]);
     expect(body.notes).toBeNull();
   });
 
@@ -155,7 +157,11 @@ describe("PUT /api/p/[accessToken]/participants/[participantId]/profile", () => 
     ],
     [
       "unknown shirt size",
-      { shirt_size: "XL", interests: [], custom_interests: [] },
+      { shirt_sizes: ["M", "XL"], interests: [], custom_interests: [] },
+    ],
+    [
+      "shirt sizes not a list",
+      { shirt_sizes: "M", interests: [], custom_interests: [] },
     ],
     [
       "notes too long",

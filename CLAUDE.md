@@ -27,9 +27,10 @@ As decisões detalhadas estão em `docs/`. Este arquivo resume o essencial e apo
 - **Nomes únicos por evento** (sem maiúsculas/acentos).
 - Depois do sorteio: corrigir nome é livre; adicionar/remover participante **exige refazer o sorteio**.
 - Entrada do participante: **checkbox obrigatório** — em dezembro "Juro pelo Papai Noel que sou **{nome}**, e não um curioso espiando o amigo secreto dos outros."; no resto do ano "Sou **{nome}** de verdade, e não um curioso espiando o amigo secreto dos outros."
-- O aparelho lembra quem já entrou; **"Trocar de pessoa"** sempre visível no topo; trocar para alguém já usado pede "Quer mesmo entrar como {nome}?"; nome novo passa pelo checkbox. **Não existe "sair deste aparelho".**
+- **Abrir o link sempre cai no "quem é você?"** (não existe botão "Trocar de pessoa": ele incentivava espiar). O aparelho lembra quem já entrou: quem já entrou só confirma "Quer mesmo entrar como {nome}?"; nome novo passa pelo checkbox. **Não existe "sair deste aparelho".**
+- **Link e mensagens prontas só aparecem depois do sorteio.** Não existe "gerar novo link".
 - **Revelação em dois passos:** o sorteado fica atrás de "Revelar quem eu tirei".
-- Interesses são editados **só pelo próprio participante** (o anfitrião não edita perfis pelo painel).
+- Interesses são editados **só pelo próprio participante** (o anfitrião não edita perfis pelo painel). O perfil **salva sozinho** a cada toque (não há botão "Salvar").
 - Todos veem os perfis de todos no evento; o do sorteado aparece em destaque.
 - Evento **arquivado** (modo leitura) quando `exchange_date < hoje` — calculado, sem cron.
 

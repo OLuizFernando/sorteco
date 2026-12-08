@@ -48,7 +48,7 @@ describe("Host manages an event", () => {
       "Você já está na lista! Agora adicione os outros participantes.",
     );
     expect(before.html).toContain(
-      "Para sortear, adicione pelo menos 3 participantes.",
+      "Para sortear, a lista precisa de pelo menos 3 pessoas.",
     );
 
     await fetch(
@@ -66,8 +66,10 @@ describe("Host manages an event", () => {
     const after = await getPage(`/eventos/${createdEvent.id}`, cookie);
 
     expect(after.html).toContain("Sortear agora!");
+    // O link e as mensagens prontas só aparecem depois do sorteio.
+    expect(after.html).not.toContain("Link da turma");
     expect(after.html).not.toContain(
-      "Para sortear, adicione pelo menos 3 participantes.",
+      "Para sortear, a lista precisa de pelo menos 3 pessoas.",
     );
 
     const list = await getPage("/eventos", cookie);

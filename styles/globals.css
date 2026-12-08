@@ -14,6 +14,10 @@
   --color-cream: #fff4ee;
   --color-white: #ffffff;
   --color-line: #f1d9cd;
+  /* Borda de campo de formulário: precisa de 3:1 sobre o branco para o campo
+     não sumir (a `line` é para divisórias, não para contornar o que se
+     preenche). */
+  --color-field-line: #9e8a96;
   --color-success: #1f7a4d;
   --color-success-soft: #dcf2e6;
   --color-danger: #b3261e;
@@ -60,6 +64,24 @@
     text-wrap: balance;
   }
 
+  /* O Tailwind 4 deixa o botão com a seta padrão; aqui tudo que se clica
+     mostra a mãozinha, e o que está desabilitado mostra que não dá. */
+  button,
+  [role="button"],
+  [role="tab"],
+  summary,
+  label:has(input[type="checkbox"]),
+  input[type="checkbox"],
+  input[type="date"],
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-coral-strong);
     outline-offset: 2px;
@@ -101,4 +123,25 @@
   .sorteco-confetti {
     display: none;
   }
+}
+
+/* O nome que acabou de entrar na lista dá um pulinho: responde ao toque no
+   "+" e mostra onde ele foi parar (a lista é em ordem alfabética). */
+@keyframes sorteco-pop {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 var(--color-coral);
+  }
+  60% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 3px var(--color-coral);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--color-coral);
+  }
+}
+
+.sorteco-pop {
+  animation: sorteco-pop 0.5s ease-out;
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "components/Button";
 import { confirmationText } from "utils/confirmationText";
+import { callName } from "utils/names";
 
 type Props = {
   name: string;
@@ -44,7 +45,7 @@ export default function ConfirmIdentity({
       )}
       <div className="mt-6 flex flex-col gap-2 sm:flex-row">
         <Button block onClick={onConfirm} disabled={!remembered && !checked}>
-          Entrar como {name.split(" ")[0]}
+          Entrar como {callName(name)}
         </Button>
         <Button variant="ghost" block onClick={onCancel}>
           Escolher outro nome
