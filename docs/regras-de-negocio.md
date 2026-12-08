@@ -76,6 +76,7 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 - **Revelação em dois passos:** depois de entrar, o nome sorteado fica escondido atrás de **"Revelar quem eu tirei"**. Protege clique em nome errado e permite que um responsável mexa no perfil de outra pessoa sem ver o sorteio dela.
 - Depois de revelar, o **perfil de quem saiu aparece logo abaixo** (sem trocar de aba) e, se o perfil da própria pessoa estiver vazio, vem um convite chamativo **"Agora é sua vez!"** para preenchê-lo. A aba "Meu perfil" mostra o selo **"vazio"** enquanto nada foi preenchido.
 - O anfitrião vê a **lista nominal de quem já revelou** o próprio resultado (✓/✗).
+- O anfitrião também tirou alguém. Depois do sorteio, o painel tem o botão **"Ver quem eu tirei"** (depois de revelar, **"Abrir meu perfil"**), que abre em outra aba o **mesmo link da turma** com o nome dele já escolhido (`?pessoa=`): ele passa pelo checkbox e revela como qualquer participante. O resultado dele **não aparece no próprio painel**, que é a tela que ele costuma mostrar para os outros.
 
 ## Perfil de interesses (por participante, por evento)
 
