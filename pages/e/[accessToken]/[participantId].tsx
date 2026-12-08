@@ -171,8 +171,8 @@ export default function ParticipantHome(props: Props) {
                 Agora é sua vez!
               </h2>
               <p className="mt-2 text-lg text-coral-ink">
-                Quem tirou você ainda não sabe do que você gosta. Leva um
-                minutinho, e cada toque já fica salvo.
+                Quem tirou você ainda não sabe do que você gosta. Leva só um
+                minutinho para marcar seus interesses.
               </p>
               <Button block className="mt-5" onClick={openMyProfile}>
                 Contar do que eu gosto
