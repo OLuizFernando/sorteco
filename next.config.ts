@@ -42,6 +42,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // As imagens de prévia do link leem as fontes do disco em runtime
+  // (`components/og/theme.ts`); sem isto elas não vão junto para a função.
+  outputFileTracingIncludes: {
+    "/api/og/site": ["./assets/fonts/*.ttf"],
+    "/api/p/[accessToken]/og": ["./assets/fonts/*.ttf"],
+  },
   experimental: {
     // Sem isto, importar dois ícones arrasta o catálogo inteiro da Phosphor
     // para o bundle — e a tela do participante é a mais sensível a rede ruim.
