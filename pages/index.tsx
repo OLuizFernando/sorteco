@@ -1,9 +1,12 @@
 import Head from "next/head";
 import Link from "next/link";
+import type { GetStaticProps } from "next";
 import { Gift, LinkSimple, Shuffle } from "@phosphor-icons/react";
 import Logo from "components/Logo";
 import { ButtonLink } from "components/Button";
 import LegalLinks from "components/LegalLinks";
+import SocialMeta from "components/SocialMeta";
+import webserver from "infra/webserver";
 
 const STEPS = [
   {
@@ -23,17 +26,33 @@ const STEPS = [
   },
 ];
 
-export default function Home() {
+const TITLE = "Sorteco | Amigo secreto com dicas de presente";
+const DESCRIPTION =
+  "Organize o amigo secreto pelo celular: um link para o grupo, perfil de interesses de cada um e sorteio que ninguém espia.";
+
+type Props = { origin: string };
+
+// O endereço do site sai do servidor, na hora do build: no navegador não dá
+// para saber se este é o deploy de produção ou um de preview.
+export const getStaticProps: GetStaticProps<Props> = async () => ({
+  props: { origin: webserver.origin },
+});
+
+export default function Home({ origin }: Props) {
   return (
     <>
       <Head>
-        <title>Sorteco | Amigo secreto sem papelzinho</title>
-        <meta
-          name="description"
-          content="Organize o amigo secreto pelo celular: um link para o grupo, perfil de interesses de cada um e sorteio que ninguém espia."
-        />
+        <title>{TITLE}</title>
+        <meta name="description" content={DESCRIPTION} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
+      <SocialMeta
+        title={TITLE}
+        description={DESCRIPTION}
+        url={origin}
+        image={`${origin}/api/og/site`}
+        imageAlt="sorteco! Amigo secreto com dicas de presente."
+      />
 
       <header className="mx-auto flex max-w-[960px] items-center justify-between px-5 pt-6">
         <Logo size="sm" />
@@ -49,7 +68,7 @@ export default function Home() {
         <section className="grid items-center gap-10 pt-12 pb-16 md:grid-cols-[1.15fr_1fr] md:pt-20">
           <div>
             <h1 className="text-[44px] font-extrabold tracking-tight sm:text-6xl">
-              Amigo secreto sem papelzinho.
+              Amigo secreto com dicas de presente.
             </h1>
             <p className="mt-5 max-w-[34ch] text-lg text-navy-muted">
               Monte a lista, mande o link no grupo e deixe cada um contar do que
@@ -63,7 +82,7 @@ export default function Home() {
           </div>
 
           {/* O momento da revelação, em miniatura: é o que o Sorteco tem de
-              diferente de um papelzinho. */}
+              diferente de um sorteio no papel. */}
           <div
             aria-hidden="true"
             className="relative mx-auto w-full max-w-[340px]"
