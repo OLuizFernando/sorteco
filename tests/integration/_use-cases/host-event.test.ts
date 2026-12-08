@@ -1,6 +1,7 @@
 import orchestrator from "tests/orchestrator";
 import webserver from "infra/webserver";
 import postgres from "infra/postgres";
+import publicEvent from "models/publicEvent";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -76,6 +77,32 @@ describe("Host manages an event", () => {
 
     expect(list.response.status).toBe(200);
     expect(list.html).toContain("Amigo secreto da firma");
+  });
+
+  // O anfitrião também tirou alguém: o painel leva ao mesmo link da turma,
+  // com o nome dele já escolhido, só depois do sorteio.
+  test("After the draw the host has a way to see who they drew", async () => {
+    const { user, cookie, createdEvent, participants } =
+      await orchestrator.createEventWithParticipants(["Ana", "Bruno"]);
+    const host = participants.find((item) => item.is_host)!;
+    const ownLink = `/e/${createdEvent.access_token}?pessoa=${host.id}`;
+
+    const before = await getPage(`/eventos/${createdEvent.id}`, cookie);
+    expect(before.html).not.toContain("Ver quem eu tirei");
+    expect(before.html).not.toContain(ownLink);
+
+    await orchestrator.runDraw(createdEvent.id, user.id);
+
+    const drawn = await getPage(`/eventos/${createdEvent.id}`, cookie);
+    expect(drawn.html).toContain("Ver quem eu tirei");
+    expect(drawn.html).toContain(ownLink);
+
+    await publicEvent.reveal(createdEvent.access_token, host.id);
+
+    const revealed = await getPage(`/eventos/${createdEvent.id}`, cookie);
+    expect(revealed.html).not.toContain("Ver quem eu tirei");
+    expect(revealed.html).toContain("Abrir meu perfil");
+    expect(revealed.html).toContain(ownLink);
   });
 
   test("Someone else's event is a 404 page", async () => {
