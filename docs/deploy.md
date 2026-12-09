@@ -196,3 +196,21 @@ uso.
       pelo Google; criar um evento, abrir o link no celular, sortear e revelar.
 - [ ] Conferir os headers de segurança na resposta de `/`
       (`X-Frame-Options: DENY`, `Content-Security-Policy`).
+- [ ] `robots.txt`, `sitemap.xml` e `llms.txt` respondem 200 em
+      `https://www.sorteco.com.br`.
+
+## 9. Google Search Console
+
+1. Em https://search.google.com/search-console, adicione uma propriedade do
+   tipo **Domínio** para `sorteco.com.br` (cobre `www` e raiz). A verificação
+   é um registro TXT na raiz: crie na Cloudflare, **DNS only**.
+2. Em Sitemaps, envie `https://www.sorteco.com.br/sitemap.xml`.
+3. Em Inspeção de URL, peça a indexação da home e de
+   `/ideias-de-presente`; as categorias o Google descobre pelo sitemap e pelos
+   links internos.
+4. Opcional: o mesmo no Bing Webmaster Tools (importa direto do Search
+   Console).
+
+Os deploys de preview não entram no índice: com `VERCEL_ENV=preview`, o
+`next.config.ts` manda `X-Robots-Tag: noindex` em todas as rotas, e o canonical
+de toda página pública aponta para `https://www.sorteco.com.br`.
