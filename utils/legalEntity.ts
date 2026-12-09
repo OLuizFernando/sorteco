@@ -16,4 +16,4 @@ export const LEGAL_ENTITY = {
 
 // A data da última alteração das páginas legais, em YYYY-MM-DD. Muda à mão
 // quando o texto mudar: é ela que diz ao titular se o que leu ainda vale.
-export const LEGAL_LAST_UPDATED = "2026-12-07";
+export const LEGAL_LAST_UPDATED = "2026-12-08";

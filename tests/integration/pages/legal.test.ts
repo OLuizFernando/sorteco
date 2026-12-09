@@ -60,6 +60,16 @@ describe("Páginas legais", () => {
       expect(html).toContain("sorteco_p_");
     });
 
+    test("GET /privacidade declara a contagem de acessos e como o link é protegido", async () => {
+      const { html } = await fetchPage("/privacidade");
+
+      // O `_app.tsx` carrega o Vercel Analytics e o Speed Insights; a política
+      // precisa dizer isso, e que o token do link não sai do navegador.
+      expect(html).toContain("Vercel Analytics");
+      expect(html).toContain("Speed Insights");
+      expect(html).toContain("/e/[accessToken]");
+    });
+
     test("GET /termos responde e traz o que o serviço é e o foro", async () => {
       const { status, html } = await fetchPage("/termos");
 

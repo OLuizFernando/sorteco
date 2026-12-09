@@ -196,7 +196,7 @@ export default function Privacidade() {
           rows={[
             [
               "Vercel",
-              "Hospedagem e execução do site",
+              "Hospedagem e execução do site; contagem anônima de acessos e medição da velocidade das páginas",
               "Funções em São Paulo. A empresa é dos Estados Unidos",
             ],
             ["Neon", "Banco de dados", "São Paulo (aws-sa-east-1)"],
@@ -233,9 +233,8 @@ export default function Privacidade() {
       <Section number={7} title="Cookies e o que fica no seu navegador">
         <p>
           Não há cookie de publicidade, de rastreio entre sites nem de rede
-          social, e não usamos ferramenta de análise de visitas. Por isso não há
-          banner de consentimento: tudo o que gravamos é necessário para o
-          serviço funcionar.
+          social. Por isso não há banner de consentimento: tudo o que gravamos
+          no seu navegador é necessário para o serviço funcionar.
         </p>
         <DataTable
           columns={["O quê", "Quanto tempo", "Para quê"]}
@@ -257,6 +256,13 @@ export default function Privacidade() {
             ],
           ]}
         />
+        <p className="pt-1">
+          A contagem de acessos (Vercel Analytics) e a medição de velocidade das
+          páginas (Vercel Speed Insights) não usam cookie e não identificam
+          ninguém. O endereço da página é reduzido antes de sair do seu
+          navegador: o link de um evento vira <code>/e/[accessToken]</code>, e a
+          parte secreta do link nunca chega lá.
+        </p>
       </Section>
 
       <Section number={8} title="Seus direitos, e como exercer">
