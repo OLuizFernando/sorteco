@@ -15,6 +15,7 @@ import LegalPage, {
 export default function Privacidade() {
   return (
     <LegalPage
+      path="/privacidade"
       title="Política de Privacidade"
       intro="O que o Sorteco guarda, quem vê, por quanto tempo e como você apaga."
     >

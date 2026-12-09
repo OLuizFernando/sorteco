@@ -1,0 +1,29 @@
+# Sorteco
+
+> Amigo secreto online, com dicas de presente. Quem organiza cadastra a turma,
+> faz o sorteio e manda um link só no grupo. Cada participante entra pelo link,
+> toca no próprio nome, descobre quem tirou e monta um perfil com o que gosta e
+> os seus tamanhos. Ninguém vê o resultado completo, nem quem organizou.
+
+Grátis para organizar. Só quem organiza tem conta (Google ou link por e-mail);
+os participantes não criam conta, não têm senha e não informam e-mail. Funciona
+no navegador, sem instalar aplicativo. Atende o Brasil, em português. Amigo
+secreto e amigo oculto são a mesma brincadeira.
+
+Como funciona: mínimo de três pessoas; o sorteio forma uma roda só, em que
+ninguém tira a si mesmo; quem organiza pode refazer o sorteio. Depois do
+sorteio, o painel mostra o link e mensagens prontas para o WhatsApp. O
+participante revela quem tirou em dois passos ("Revelar quem eu tirei") e vê o
+perfil de interesses da pessoa. O evento pode ter data da troca, valor sugerido,
+local e regras.
+
+## Páginas
+
+- [Página inicial](https://www.sorteco.com.br/): o que é, como funciona e perguntas frequentes.
+- [Ideias de presente para amigo secreto](https://www.sorteco.com.br/ideias-de-presente): ideias por gosto, em 25 categorias, das mesmas listas do perfil de interesses.
+- [Política de Privacidade](https://www.sorteco.com.br/privacidade)
+- [Termos de Uso](https://www.sorteco.com.br/termos)
+
+## Contato
+
+contato@sorteco.com.br

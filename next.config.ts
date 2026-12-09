@@ -54,7 +54,32 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["@phosphor-icons/react"],
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // As áreas privadas pedem para não ser indexadas. O link `/e/...` corre
+      // solto em grupo de WhatsApp, e o painel e o login não respondem a busca
+      // nenhuma. Pelo header, e não só pela meta tag do `Page`, porque o header
+      // também vale para o redirect e para o que não é HTML. O robots.txt não
+      // bloqueia essas rotas de propósito: bloqueadas, o crawler nunca leria
+      // este pedido.
+      ...["/e/:path*", "/entrar/:path*", "/eventos/:path*", "/boas-vindas"].map(
+        (source) => ({
+          source,
+          headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+        }),
+      ),
+      // Um deploy de preview inteiro fica fora do índice, sem depender do
+      // padrão da Vercel (que não cobre domínio próprio de branch). O
+      // canonical das páginas públicas já aponta para produção.
+      ...(process.env.VERCEL_ENV === "preview"
+        ? [
+            {
+              source: "/:path*",
+              headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+            },
+          ]
+        : []),
+    ];
   },
 };
 

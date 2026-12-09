@@ -1,0 +1,18 @@
+# As áreas privadas (/e/, /entrar, /eventos, /boas-vindas) não aparecem aqui:
+# elas mandam `X-Robots-Tag: noindex`, e um Disallow impediria o crawler de ler
+# esse pedido. O resultado seria o pior dos dois, com o Google listando a URL
+# vinda de um link externo sem nunca ter visto o pedido para não listá-la.
+#
+# A API fica fechada, menos as imagens de prévia do link: o robô do X/Twitter
+# obedece este arquivo, e sem elas o cartão do link sai sem imagem.
+#
+# Os bots de IA estão liberados de propósito: muita gente pergunta a um
+# assistente como organizar o amigo secreto antes de abrir um buscador.
+
+User-agent: *
+Allow: /
+Allow: /api/og/
+Allow: /api/p/*/og
+Disallow: /api/
+
+Sitemap: https://www.sorteco.com.br/sitemap.xml
