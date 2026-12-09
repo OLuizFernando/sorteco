@@ -88,9 +88,10 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 - Complementos (todos opcionais):
   - **Tamanhos:** camiseta (PP–XGG, **pode marcar mais de um**), calça e calçado (texto curto, aceitam numeração dupla como **"39/40"**).
   - **Observações:** texto livre, com exemplo no campo: _"Ex.: torço pro Grêmio, uso tênis 40, não gosto de perfume doce"_.
-- **"+ Outro":** no fim de cada categoria e subcategoria aberta. Abre um campo curto (até 40 caracteres) e o texto vira um chip marcado ali mesmo, removível com um toque. Até 5 por lugar. Quem compra vê no contexto: _"Futebol › Times: Sport Recife"_.
+- **"+ Outro":** no fim de cada categoria e subcategoria aberta. Abre um campo curto (até 40 caracteres) e o texto vira um chip marcado ali mesmo, removível com um toque. Até 5 por lugar. Quem compra vê no contexto: _"Sport Recife em Times"_ (o "Outro" da própria categoria mostra só o texto, porque o título do grupo já diz a categoria).
 - **Busca** no topo do seletor, por qualquer categoria, subcategoria ou item (sem acento/maiúscula). Sem resultado, oferece _"Não achou? Adicionar 'xadrez gigante' como outro interesse"_ (vai para uma área geral "Outros").
 - Subcategorias com itens são expansíveis (setinha), no mesmo padrão das categorias.
+- **No perfil, os gostos aparecem agrupados por categoria**: o nome da categoria vira um título pequeno e os chips ficam embaixo (_"Livros e leitura"_ → _"Ficção científica: Distopias"_). Grupos e chips seguem a ordem do catálogo; a área geral "Outros" fica por último.
 - Visibilidade: dentro do evento, **todos veem os perfis de todos**; após o sorteio, o perfil do sorteado aparece **em destaque** para quem o tirou.
 - **Salva sozinho**: cada toque em interesse ou tamanho, e cada pausa ao digitar, é salvo (com um aviso discreto "Salvando... / Salvo"). Não há botão "Salvar perfil".
 - Perfis não são reaproveitados entre eventos.
