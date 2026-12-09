@@ -112,6 +112,13 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
   - **Avisar que saiu o sorteio:** "Psiu! Saiu o sorteio do amigo secreto da Família 2026. Entre, escolha seu nome, descubra quem você tirou e conte do que você gosta: <link>"
   - **Cobrar quem ainda não viu** (só aparece se houver alguém; o anfitrião não entra na lista): "Ana, Bruno e Carlos ainda não viram quem tiraram! <link>"
 
+## Páginas públicas
+
+- **Home:** o que é, como funciona (4 passos), comparação com o papelzinho, ideias de presente por categoria, perguntas frequentes e um CTA final. O cartão do topo é uma **demo da revelação**: o nome fica escondido até tocar em "Revelar quem eu tirei". As respostas do FAQ descrevem as regras deste documento: mudou a regra, muda o FAQ (`content/landing.ts`).
+- **"Grátis":** a home diz que organizar é grátis, e é. Se vier um plano pago (evento premium), ele é extra: o caminho gratuito continua existindo, e o texto não promete que tudo será grátis para sempre.
+- **Ideias de presente** (`/ideias-de-presente` e `/ideias-de-presente/{categoria}`): uma página por categoria do catálogo, com um texto próprio (começo de conversa + dica "Antes de comprar"), as subcategorias e itens do próprio catálogo e um convite para criar o amigo secreto. Categoria nova no catálogo pede um guia novo em `content/giftGuides.ts`; categoria `deprecated` some das páginas.
+- Nada do que é de um evento (nomes, perfis, sorteio) aparece em página pública.
+
 ## Backlog (pós-MVP)
 
 - Itens específicos na lista com link e preview automático (Open Graph).
@@ -125,3 +132,4 @@ App web de amigo secreto com perfil de interesses por participante. Stack e arqu
 - Histórico de acesso do participante ("seu resultado foi aberto 2 vezes").
 - Mascote: macaco chamado "Sorteco", pose principal "psiu" (🙊 / dedo na boca). Poses: psiu (logo/home), comemorando (revelação), pensativo (estados vazios), confuso (erros/404).
 - Modo escuro.
+- Ideias de presente por subcategoria (ex.: "presente para quem gosta de corrida"), quando houver texto próprio para cada uma.

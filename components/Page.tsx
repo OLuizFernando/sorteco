@@ -1,5 +1,6 @@
 import Head from "next/head";
 import type { ReactNode } from "react";
+import { canonicalUrl } from "utils/canonicalUrl";
 
 type PageProps = {
   title?: string;
@@ -10,6 +11,12 @@ type PageProps = {
   // Fica no fim do `main`, depois do conteúdo: hoje, o rodapé com os
   // documentos legais.
   footer?: ReactNode;
+  // Só é indexável a página que declara o próprio endereço público (hoje, as
+  // páginas legais). O resto, painel, login e tudo do link do evento, sai com
+  // `noindex`: é o padrão seguro para uma tela nova que esqueça de decidir.
+  // O header `X-Robots-Tag` do `next.config.ts` repete o pedido nas rotas
+  // privadas.
+  canonicalPath?: string;
   children: ReactNode;
 };
 
@@ -18,6 +25,7 @@ export default function Page({
   width = "narrow",
   header,
   footer,
+  canonicalPath,
   children,
 }: PageProps) {
   const fullTitle = title ? `${title} | Sorteco` : "Sorteco";
@@ -27,6 +35,11 @@ export default function Page({
       <Head>
         <title>{fullTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {canonicalPath ? (
+          <link rel="canonical" href={canonicalUrl(canonicalPath)} />
+        ) : (
+          <meta name="robots" content="noindex" />
+        )}
       </Head>
       {header}
       <main

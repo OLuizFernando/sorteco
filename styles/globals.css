@@ -145,3 +145,20 @@
 .sorteco-pop {
   animation: sorteco-pop 0.5s ease-out;
 }
+
+/* O nome da demo da home aparecendo: responde ao toque em "Revelar quem eu
+   tirei". Sem movimento com `prefers-reduced-motion` (regra do `@layer base`). */
+@keyframes sorteco-reveal {
+  0% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.sorteco-reveal {
+  animation: sorteco-reveal 0.28s ease-out;
+}

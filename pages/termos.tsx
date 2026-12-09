@@ -9,6 +9,7 @@ import LegalPage, { Section, SupportLink } from "components/LegalPage";
 export default function Termos() {
   return (
     <LegalPage
+      path="/termos"
       title="Termos de Uso"
       intro="O que o Sorteco faz, o que você se compromete a fazer e o que acontece quando algo dá errado."
     >

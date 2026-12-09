@@ -11,6 +11,7 @@ Segue a arquitetura dos projetos irmãos `../letterna.com.br` (referência princ
 - **Acesso a dados:** **sem ORM** — `pg` puro com queries parametrizadas (`$n`), migrations com `node-pg-migrate` (arquivos `.ts`).
 - **E-mail:** `nodemailer` via SMTP genérico — **Resend** em produção, **Mailcatcher** local. Único e-mail: magic link.
 - **Estilo:** **Tailwind CSS v4**, tokens de `docs/identidade-visual.md` em `@theme` no `styles/globals.css`.
+- **Métricas:** Vercel Analytics + Speed Insights (`@vercel/analytics/react` e `@vercel/speed-insights/react`, porque o entrypoint `/next` é do App Router), no `pages/_app.tsx`. Sem cookie; o `beforeSend` passa a URL por `utils/analyticsUrl.ts`, que troca o token do link do evento e os ids pelo formato da rota (`/e/[accessToken]`) e descarta a query string. Rota dinâmica nova entra na lista de lá. A política de privacidade descreve isso.
 - **Fontes:** `next/font/google` (Baloo 2 + Nunito Sans), auto-hospedadas.
 - **Prévia do link (Open Graph):** `ImageResponse` de `next/og`, servido por rotas de API (`/api/og/site`, com cache de CDN; `/api/p/[accessToken]/og`, `no-store` porque a URL leva o segredo do link). O Satori não lê WOFF2, então as fontes da marca também ficam em TTF em `assets/fonts/` (OFL), incluídas na função por `outputFileTracingIncludes`. As tags ficam em `components/SocialMeta.tsx`.
 - **Qualidade:** Prettier, ESLint, `tsc --noEmit`, husky, commitlint (Conventional Commits), commitizen; CI no GitHub Actions em PRs.
@@ -23,6 +24,7 @@ Segue a arquitetura dos projetos irmãos `../letterna.com.br` (referência princ
 - `pages/` + `components/` — UI.
 - `infra/` — `postgres.ts`, `email.ts`, `errors.ts`, `controller.ts`, `google-oauth.ts`, `webserver.ts`, `compose.yaml`, `migrations/`, `scripts/`.
 - `utils/` — funções puras compartilhadas.
+- `content/` — texto das páginas públicas que também vira dado (FAQ da home, guias de ideias de presente). Uma fonte só para a seção e para o JSON-LD.
 
 ## Autenticação e autorização
 
@@ -71,6 +73,16 @@ draw_assignments      event_id, giver_id, receiver_id, revealed_at (nulo = não 
 
 - Constante TypeScript em `models/catalog.ts` (árvore até 3 níveis, slugs estáveis, flag `deprecated`).
 - Não vai para o banco; o model valida o slug antes de gravar `participant_interests`.
+
+## SEO e indexação
+
+- **Indexável:** só a home, `/ideias-de-presente` (e uma página por categoria do catálogo), `/privacidade` e `/termos`. Cada uma declara `<link rel="canonical">` com a origem fixa de produção (`utils/canonicalUrl.ts`, `https://www.sorteco.com.br`), nunca `webserver.origin`: num deploy de preview o canonical continua apontando para produção.
+- **Não indexável:** tudo o mais. O `components/Page.tsx` manda `<meta name="robots" content="noindex">` a menos que receba `canonicalPath`, e o `next.config.ts` manda `X-Robots-Tag: noindex` em `/e/*`, `/entrar*`, `/eventos*` e `/boas-vindas` (vale também para redirects). Num deploy de preview (`VERCEL_ENV=preview`), o header vai em todas as rotas. O 404 tem a marca e também é `noindex`.
+- **`public/robots.txt`:** libera tudo, fecha `/api/` (menos as imagens de prévia, que o robô do X lê) e aponta o sitemap. As áreas privadas **não** entram como `Disallow`: bloqueadas, o crawler nunca leria o `noindex`.
+- **`/sitemap.xml`:** gerado por `pages/sitemap.xml.ts` a partir do catálogo, só com as URLs indexáveis; `lastmod` vem de `LEGAL_LAST_UPDATED` e `GIFT_GUIDES_UPDATED`.
+- **`public/llms.txt`:** resumo do produto para assistentes de IA. Mudou regra que ele descreve, muda ele também.
+- **Dados estruturados:** JSON-LD por `components/site/JsonLd.tsx` (bloco de dados, a CSP sem `'unsafe-inline'` não bloqueia). Home: `Organization`, `WebSite`, `WebApplication` (oferta de preço zero) e `FAQPage`; ideias de presente: `BreadcrumbList` igual à trilha visível.
+- **Ideias de presente:** `pages/ideias-de-presente/[category].tsx` com `getStaticPaths` do catálogo e `fallback: false` (categoria inventada é 404). O texto de cada página (`content/giftGuides.ts`) é escrito à mão; os testes cobram um guia por categoria ativa, títulos e descrições únicos.
 
 ## Sem jobs agendados
 

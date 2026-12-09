@@ -11,6 +11,8 @@ import { LEGAL_ENTITY, LEGAL_LAST_UPDATED } from "utils/legalEntity";
 
 type LegalPageProps = {
   title: string;
+  // O caminho público da página (`/privacidade`), que vira o canonical.
+  path: string;
   intro: string;
   children: ReactNode;
 };
@@ -24,9 +26,14 @@ function formatUpdatedAt(date: string): string {
   }).format(new Date(`${date}T12:00:00Z`));
 }
 
-export default function LegalPage({ title, intro, children }: LegalPageProps) {
+export default function LegalPage({
+  title,
+  path,
+  intro,
+  children,
+}: LegalPageProps) {
   return (
-    <Page title={title}>
+    <Page title={title} canonicalPath={path}>
       <div className="pt-6 pb-10">
         <Link
           href="/"
