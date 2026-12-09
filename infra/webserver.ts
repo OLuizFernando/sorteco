@@ -1,3 +1,5 @@
+import { CANONICAL_ORIGIN } from "utils/canonicalUrl";
+
 function getOrigin(): string {
   if (["test", "development"].includes(process.env.NODE_ENV)) {
     return "http://localhost:3000";
@@ -13,7 +15,7 @@ function getOrigin(): string {
   // próprio mais curto (`sorteco.com.br`), mas o principal é o `www` e a raiz
   // só redireciona para ele (ver docs/deploy.md). É daqui que saem os links dos
   // e-mails e dos eventos e a URI de retorno do Google.
-  return "https://www.sorteco.com.br";
+  return CANONICAL_ORIGIN;
 }
 
 const webserver = {
