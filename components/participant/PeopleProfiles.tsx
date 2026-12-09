@@ -1,5 +1,9 @@
 import type { PublicParticipant } from "components/participant/types";
+import { groupInterests } from "models/interestGroups";
 import { callName } from "utils/names";
+
+const chipClass =
+  "rounded-pill bg-coral-soft px-3 py-1 text-[15px] font-semibold text-coral-ink";
 
 // "PP, P ou M": vários tamanhos lidos como alternativa.
 function orList(items: string[]) {
@@ -42,6 +46,9 @@ export function ProfileCard({
   const firstName = callName(person.name);
   const sizeList = sizes(person);
   const empty = isProfileEmpty(person);
+  const groups = groupInterests(person.interests, person.custom_interests);
+  // Um nível abaixo do título do cartão.
+  const GroupHeading = underReveal ? "h3" : "h4";
 
   return (
     <Tag
@@ -78,31 +85,39 @@ export function ProfileCard({
           {person.notes ? (
             <p className="mt-2 whitespace-pre-line">{person.notes}</p>
           ) : null}
-          {person.interests.length + person.custom_interests.length > 0 ? (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {person.interests.map((interest) => (
-                <li
-                  key={interest.path}
-                  className="rounded-pill bg-coral-soft px-3 py-1 text-[15px] font-semibold text-coral-ink"
-                >
-                  {interest.label}
-                </li>
+          {groups.length > 0 ? (
+            <div className="mt-4 grid gap-3.5">
+              {groups.map((group) => (
+                <div key={group.slug}>
+                  <GroupHeading className="text-[15px] font-bold text-navy-muted">
+                    {group.label}
+                  </GroupHeading>
+                  <ul className="mt-1.5 flex flex-wrap gap-2">
+                    {group.interests.map((interest) => (
+                      <li key={interest.path} className={chipClass}>
+                        {interest.label}
+                      </li>
+                    ))}
+                    {group.customs.map((custom) => (
+                      <li
+                        key={`${custom.parent_slug}:${custom.text}`}
+                        className={chipClass}
+                      >
+                        {custom.text}
+                        {/* Num "Outro" da própria categoria, o título do
+                            grupo já diz de onde ele é. */}
+                        {custom.parent_slug.includes(".") ? (
+                          <span className="font-normal">
+                            {" "}
+                            em {custom.parent_label}
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-              {person.custom_interests.map((custom) => (
-                <li
-                  key={`${custom.parent_slug}:${custom.text}`}
-                  className="rounded-pill bg-coral-soft px-3 py-1 text-[15px] font-semibold text-coral-ink"
-                >
-                  {custom.text}
-                  {custom.parent_slug !== "outros" ? (
-                    <span className="font-normal">
-                      {" "}
-                      em {custom.parent_label}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            </div>
           ) : null}
         </>
       )}

@@ -77,7 +77,22 @@ export function createCatalogIndex(nodes: CatalogNode[]) {
     return [...entries.keys()];
   }
 
-  return { find, isSelectable, isValidCustomParent, displayLabel, allPaths };
+  // Posição na ordem do catálogo (a mesma do seletor). O que não está no
+  // catálogo vai para o fim.
+  const positions = new Map([...entries.keys()].map((path, i) => [path, i]));
+
+  function position(path: string): number {
+    return positions.get(path) ?? Number.MAX_SAFE_INTEGER;
+  }
+
+  return {
+    find,
+    isSelectable,
+    isValidCustomParent,
+    displayLabel,
+    allPaths,
+    position,
+  };
 }
 
 const catalogIndex = createCatalogIndex(catalog);
